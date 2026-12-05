@@ -1,0 +1,87 @@
+name: Build Vietnamese Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '*.md'
+  tags:
+    - 'v*-vi'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-vi:
+    name: Build Vietnamese Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate self-signed Android release keystore
+        shell: bash
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/iduanju-vi.jks" \
+            -storetype PKCS12 \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias iduanju \
+            -storepass iduanjuvi2026 \
+            -keypass iduanjuvi2026 \
+            -dname "CN=iDuanJuVN, OU=Mobile, O=Vitbupdk, L=Hanoi, S=HN, C=VN"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/iduanju-vi.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=iduanjuvi2026" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: android
+        shell: bash
+        run: |
+          chmod +x gradlew
+          for attempt in 1 2 3; do
+            ./gradlew :app:assembleRelease -Pidj.python=true --stacktrace && exit 0
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
+
+      - name: Prepare release artifact
+        shell: bash
+        run: |
+          mkdir -p dist
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$APK" dist/iDuanJu-vi-android.apk
+          ls -lh dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iduanju-vi-apk
+          path: dist/iDuanJu-vi-android.apk
+          if-no-files-found: error
+
+      - name: Publish Vietnamese APK Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.13-vi
+          name: iDuanJu v1.0.13 (Tiếng Việt)
+          body: |
+            Bản Việt hóa giao diện xem phim điện thoại của **iDuanJu** (`my-name-is-alan/iDuanJu`).
+          files: dist/iDuanJu-vi-android.apk
+          make_latest: true
