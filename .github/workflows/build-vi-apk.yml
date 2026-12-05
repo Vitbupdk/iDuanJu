@@ -9,8 +9,6 @@ on:
       - 'README.md'
       - 'docs/**'
       - '*.md'
-  tags:
-    - 'v*-vi'
 
 permissions:
   contents: write
