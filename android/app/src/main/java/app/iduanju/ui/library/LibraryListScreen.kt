@@ -79,16 +79,16 @@ fun LibraryListScreen(
 
     if (confirmClear) GlassConfirm(
         onDismissRequest = { confirmClear = false },
-        title = if (fav) "清空全部收藏？" else "清空全部观看记录？",
-        message = if (fav) "将移出全部 ${lib.favorites.size} 部已收藏作品，观看历史不受影响。" else "只删除本机的观看进度，收藏不受影响。",
-        confirmText = if (fav) "清空 ${lib.favorites.size} 部收藏" else "清空 ${lib.history.size} 条记录",
+        title = if (fav) "Xóa toàn bộ Yêu thích?" else "Xóa toàn bộ Lịch sử?",
+        message = if (fav) "Sẽ gỡ tất cả ${lib.favorites.size} phim đã thích, lịch sử xem không bị ảnh hưởng." else "Chỉ xóa tiến độ xem trên máy này, mục Yêu thích giữ nguyên.",
+        confirmText = if (fav) "Xóa ${lib.favorites.size} mục" else "Xóa ${lib.history.size} lịch sử",
         destructive = true,
         onConfirm = {
             if (fav) {
                 lib.clearFavorites()
                 editing = false
                 selected.clear()
-                GlassToast.show("已清空我的收藏")
+                GlassToast.show("Đã xóa danh sách Yêu thích")
             } else {
                 lib.clearHistory()
             }
@@ -97,23 +97,23 @@ fun LibraryListScreen(
     )
 
     SubPage(
-        title = if (fav) "我的收藏" else "观看历史",
+        title = if (fav) "Yêu thích" else "Lịch sử xem",
         onBack = onBack,
         pinned = { grid.firstVisibleItemIndex > 0 || grid.firstVisibleItemScrollOffset > 4 },
         trailing = {
             if (fav && favItems.isNotEmpty()) {
-                GlassTextButton(if (editing) "完成" else "管理", color = if (editing) c.accent else c.text) {
+                GlassTextButton(if (editing) "Xong" else "Quản lý", color = if (editing) c.accent else c.text) {
                     editing = !editing
                     if (!editing) selected.clear()
                 }
             } else if (!fav && lib.history.isNotEmpty()) {
-                GlassTextButton("清空") { confirmClear = true }
+                GlassTextButton("Xóa hết") { confirmClear = true }
             }
         },
     ) { top ->
         if (fav) {
             if (favItems.isEmpty()) {
-                EmptyState("还没有收藏", Modifier.padding(top = top + 80.dp), icon = Icons.Outlined.FavoriteBorder)
+                EmptyState("Chưa có phim yêu thích", Modifier.padding(top = top + 80.dp), icon = Icons.Outlined.FavoriteBorder)
             } else {
                 Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(
@@ -151,7 +151,7 @@ fun LibraryListScreen(
                                     haptics.tick()
                                     selected.remove(sid)
                                     lib.removeFavorite(sid)
-                                    GlassToast.show("已移出收藏")
+                                    GlassToast.show("Đã bỏ khỏi Yêu thích")
                                 },
                             )
                         }
@@ -172,7 +172,7 @@ fun LibraryListScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            GlassTextButton(if (allSelected) "取消全选" else "全选", color = c.text) {
+                            GlassTextButton(if (allSelected) "Bỏ chọn hết" else "Chọn tất cả", color = c.text) {
                                 haptics.tick()
                                 if (allSelected) selected.clear()
                                 else {
@@ -181,9 +181,9 @@ fun LibraryListScreen(
                                 }
                             }
                             Spacer(Modifier.weight(1f))
-                            GlassTextButton("清空", color = c.secondary) { confirmClear = true }
+                            GlassTextButton("Xóa hết", color = c.secondary) { confirmClear = true }
                             GlassButton(
-                                text = if (selected.isEmpty()) "删除所选" else "删除 (${selected.size})",
+                                text = if (selected.isEmpty()) "Xóa đã chọn" else "Xóa (${selected.size})",
                                 tone = ButtonTone.Danger,
                                 size = ButtonSize.Small,
                                 enabled = selected.isNotEmpty(),
@@ -192,7 +192,7 @@ fun LibraryListScreen(
                                 lib.removeFavorites(selected.toList())
                                 selected.clear()
                                 haptics.confirm()
-                                GlassToast.show("已移出 $count 部收藏")
+                                GlassToast.show("Đã gỡ $count phim khỏi Yêu thích")
                             }
                         }
                     }
@@ -200,7 +200,7 @@ fun LibraryListScreen(
             }
         } else {
             val items by remember { derivedStateOf { lib.continueWatching } }
-            if (items.isEmpty()) EmptyState("还没有观看记录", Modifier.padding(top = top + 80.dp), icon = Icons.Outlined.Schedule)
+            if (items.isEmpty()) EmptyState("Chưa có lịch sử xem", Modifier.padding(top = top + 80.dp), icon = Icons.Outlined.Schedule)
             else LazyVerticalGrid(
                 GridCells.Fixed(LocalLayoutMetrics.current.listCols),
                 Modifier.fillMaxSize(),
@@ -246,7 +246,7 @@ internal fun FavoriteManageCell(
             Modifier.pressLongClick(
                 scale = 0.97f,
                 label = title,
-                longLabel = "收藏操作",
+                longLabel = "Tùy chọn yêu thích",
                 onLongClick = { if (!editing) menu = true },
                 onClick = onOpenDetail,
             ),
@@ -275,7 +275,7 @@ internal fun FavoriteManageCell(
                         Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp)
                             .clip(CircleShape)
                             .background(Color.Black.copy(0.62f))
-                            .pressClick(0.90f, label = "移出收藏", onClick = onRemove),
+                            .pressClick(0.90f, label = "Bỏ khỏi Yêu thích", onClick = onRemove),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Rounded.Close, null, tint = Color.White, modifier = Modifier.size(13.dp))
@@ -285,9 +285,9 @@ internal fun FavoriteManageCell(
             Text(title, color = c.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         GlassMenu(menu, { menu = false }) {
-            GlassMenuItem("立即播放", icon = Icons.Outlined.PlayArrow, staggerIndex = 0) { menu = false; onPlay() }
-            GlassMenuItem("查看详情", icon = Icons.Outlined.Info, staggerIndex = 1) { menu = false; onOpenDetail() }
-            GlassMenuItem("移出收藏", icon = Icons.Outlined.Delete, destructive = true, staggerIndex = 2) { menu = false; onRemove() }
+            GlassMenuItem("Phát ngay", icon = Icons.Outlined.PlayArrow, staggerIndex = 0) { menu = false; onPlay() }
+            GlassMenuItem("Xem chi tiết", icon = Icons.Outlined.Info, staggerIndex = 1) { menu = false; onOpenDetail() }
+            GlassMenuItem("Bỏ khỏi Yêu thích", icon = Icons.Outlined.Delete, destructive = true, staggerIndex = 2) { menu = false; onRemove() }
         }
     }
 }
@@ -298,7 +298,7 @@ private fun HistoryRow(p: WatchProgress, onOpen: (String) -> Unit, onRemove: (St
     var menu by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
-            Modifier.fillMaxWidth().pressLongClick(0.98f, longLabel = "删除观看记录", onLongClick = { menu = true }) { onOpen(p.seriesId) },
+            Modifier.fillMaxWidth().pressLongClick(0.98f, longLabel = "Xóa lịch sử xem", onLongClick = { menu = true }) { onOpen(p.seriesId) },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(Modifier.size(64.dp, 86.dp).continuitySharedElement("poster-${p.seriesId}").clip(RoundedCornerShape(8.dp)).background(c.glass)) {
@@ -310,10 +310,10 @@ private fun HistoryRow(p: WatchProgress, onOpen: (String) -> Unit, onRemove: (St
                 Text("${p.resumeLabel} · ${s / 60}:${"%02d".format(s % 60)}", color = c.secondary, fontSize = 12.sp)
                 GlassProgressBar({ p.fraction }, height = 4.dp)
             }
-            PlainIconButton(Icons.Rounded.Close, "删除观看记录", tint = c.secondary, iconSize = 18.dp) { onRemove(p.seriesId) }
+            PlainIconButton(Icons.Rounded.Close, "Xóa lịch sử xem", tint = c.secondary, iconSize = 18.dp) { onRemove(p.seriesId) }
         }
         GlassMenu(menu, { menu = false }) {
-            GlassMenuItem("删除观看记录", icon = Icons.Outlined.Delete, destructive = true, staggerIndex = 0) { menu = false; onRemove(p.seriesId) }
+            GlassMenuItem("Xóa lịch sử xem", icon = Icons.Outlined.Delete, destructive = true, staggerIndex = 0) { menu = false; onRemove(p.seriesId) }
         }
     }
 }

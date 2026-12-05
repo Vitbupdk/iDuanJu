@@ -85,11 +85,11 @@ object DanmakuPrefs {
     const val DEFAULT_LIKES_PRIORITY = true
     const val BASE_FONT_SP = 16f
 
-    val AREA_STEPS = listOf("1/4", "1/3", "半屏", "3/4", "全屏")
-    val AREA_LABELS = listOf("1/4屏", "1/3屏", "半屏", "3/4屏", "全屏")
+    val AREA_STEPS = listOf("1/4", "1/3", "Nửa", "3/4", "Full")
+    val AREA_LABELS = listOf("1/4 màn", "1/3 màn", "Nửa màn", "3/4 màn", "Toàn màn")
     val AREA_FRACTIONS = listOf(0.25f, 0.34f, 0.50f, 0.75f, 1.0f)
 
-    val SPEED_LABELS = listOf("极慢", "较慢", "适中", "较快", "极快")
+    val SPEED_LABELS = listOf("Rất chậm", "Chậm", "Vừa", "Nhanh", "Rất nhanh")
     val SPEED_DURATIONS = listOf(12.5, 10.5, 8.5, 6.5, 5.0)
 
     private val sp by lazy { IdjApp.instance.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE) }
@@ -273,11 +273,11 @@ private data class DanmakuPreviewSample(
 )
 
 private val PREVIEW_SAMPLES = listOf(
-    DanmakuPreviewSample("前方高能！名场面来了", Color.White, 0.14),
-    DanmakuPreviewSample("这段演技太绝了", Color.White, 0.34),
-    DanmakuPreviewSample("彩色弹幕效果预览", Color(0xFFFFC857), 0.52),
-    DanmakuPreviewSample("节奏好紧凑根本停不下来", Color.White, 0.70),
-    DanmakuPreviewSample("字号与透明度实时预览", Color.White, 0.86),
+    DanmakuPreviewSample("Cảnh đắt giá sắp xuất hiện!", Color.White, 0.14),
+    DanmakuPreviewSample("Diễn xuất đoạn này đỉnh quá", Color.White, 0.34),
+    DanmakuPreviewSample("Xem trước bình luận màu", Color(0xFFFFC857), 0.52),
+    DanmakuPreviewSample("Nhịp phim cuốn không rời mắt", Color.White, 0.70),
+    DanmakuPreviewSample("Xem trước cỡ chữ & độ mờ", Color.White, 0.86),
 )
 
 /** Scrolling bullet-comment layer synced to the player clock (iOS DanmakuOverlay). Never intercepts touches. */
@@ -301,7 +301,7 @@ fun DanmakuOverlay(
             raw = emptyList()
             return@LaunchedEffect
         }
-        onStatus("弹幕加载中…")
+        onStatus("Đang tải bình luận…")
         val r = withContext(Dispatchers.IO) {
             when {
                 externalUrl != null -> ExternalDanmaku.fetch(externalUrl, externalLan)
@@ -310,7 +310,7 @@ fun DanmakuOverlay(
             }
         }
         raw = r.items
-        onStatus(if (r.items.isEmpty()) r.notice else r.notice.ifEmpty { "本集 ${r.items.size} 条" })
+        onStatus(if (r.items.isEmpty()) r.notice else r.notice.ifEmpty { "Tập này ${r.items.size} bình luận" })
     }
 
     val areaFraction = DanmakuPrefs.areaFraction
@@ -422,7 +422,7 @@ fun DanmakuOverlay(
         val badgeColor = remember(opacity) { Color(0xFFFFB347).copy(alpha = opacity) }
 
         val areaLabel = DanmakuPrefs.AREA_LABELS[DanmakuPrefs.areaLevel.coerceIn(0, 4)]
-        val guideText = "弹幕显示区域 · $areaLabel"
+        val guideText = "Vùng hiển thị bình luận · $areaLabel"
         val guideStyle = remember { TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium) }
         val guideLayout = remember(guideText, previewActive) {
             if (previewActive) measurer.measure(guideText, guideStyle) else null
@@ -576,7 +576,7 @@ fun DanmakuSettingsSheet(
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "弹幕设置",
+            "Cài đặt bình luận",
             color = Color.White,
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
@@ -591,7 +591,7 @@ fun DanmakuSettingsSheet(
                         .background(Color.White.copy(alpha = 0.08f))
                         .border(0.8.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50)),
                 )
-                .pressClick(0.94f, label = "重置弹幕设置") {
+                .pressClick(0.94f, label = "Đặt lại cài đặt bình luận") {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     DanmakuPrefs.resetDefaults()
                     wordDraft = ""
@@ -600,7 +600,7 @@ fun DanmakuSettingsSheet(
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("重置", color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            Text("Đặt lại", color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.width(8.dp))
         Box(
@@ -608,10 +608,10 @@ fun DanmakuSettingsSheet(
                 .size(28.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.10f))
-                .pressClick(0.92f, label = "关闭", onClick = onDismiss),
+                .pressClick(0.92f, label = "Đóng", onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.Close, contentDescription = "关闭", tint = Color.White.copy(alpha = 0.78f), modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Close, contentDescription = "Đóng", tint = Color.White.copy(alpha = 0.78f), modifier = Modifier.size(16.dp))
         }
     }
 
@@ -622,19 +622,19 @@ fun DanmakuSettingsSheet(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        DanmakuFilterChip("防挡字幕", avoidSubtitle, pc) {
+        DanmakuFilterChip("Tránh che phụ đề", avoidSubtitle, pc) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             DanmakuPrefs.avoidSubtitle = !avoidSubtitle
         }
-        DanmakuFilterChip("合并重复", mergeDuplicates, pc) {
+        DanmakuFilterChip("Gộp trùng lặp", mergeDuplicates, pc) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             DanmakuPrefs.mergeDuplicates = !mergeDuplicates
         }
-        DanmakuFilterChip("高赞优先", likesPriority, pc) {
+        DanmakuFilterChip("Ưu tiên nhiều thích", likesPriority, pc) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             DanmakuPrefs.likesPriority = !likesPriority
         }
-        DanmakuFilterChip("屏蔽彩色", blockColor, pc) {
+        DanmakuFilterChip("Ẩn bình luận màu", blockColor, pc) {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             DanmakuPrefs.blockColor = !blockColor
         }
@@ -642,7 +642,7 @@ fun DanmakuSettingsSheet(
 
     Spacer(Modifier.height(16.dp))
 
-    DanmakuSliderHeader("显示区域", DanmakuPrefs.areaLabel, pc.accent)
+    DanmakuSliderHeader("Vùng hiển thị", DanmakuPrefs.areaLabel, pc.accent)
     Spacer(Modifier.height(8.dp))
     DanmakuStepBar(
         labels = DanmakuPrefs.AREA_STEPS,
@@ -656,7 +656,7 @@ fun DanmakuSettingsSheet(
 
     Spacer(Modifier.height(14.dp))
 
-    DanmakuSliderHeader("不透明度", "${(opacity * 100f).roundToInt()}%", pc.accent)
+    DanmakuSliderHeader("Độ đục", "${(opacity * 100f).roundToInt()}%", pc.accent)
     Spacer(Modifier.height(6.dp))
     DanmakuContinuousSlider(
         value = opacity,
@@ -667,7 +667,7 @@ fun DanmakuSettingsSheet(
 
     Spacer(Modifier.height(12.dp))
 
-    DanmakuSliderHeader("弹幕字号", "${(fontScale * 100f).roundToInt()}%", pc.accent)
+    DanmakuSliderHeader("Cỡ chữ", "${(fontScale * 100f).roundToInt()}%", pc.accent)
     Spacer(Modifier.height(6.dp))
     DanmakuContinuousSlider(
         value = fontScale,
@@ -678,7 +678,7 @@ fun DanmakuSettingsSheet(
 
     Spacer(Modifier.height(12.dp))
 
-    DanmakuSliderHeader("弹幕速度", DanmakuPrefs.speedLabel, pc.accent)
+    DanmakuSliderHeader("Tốc độ", DanmakuPrefs.speedLabel, pc.accent)
     Spacer(Modifier.height(8.dp))
     DanmakuStepBar(
         labels = DanmakuPrefs.SPEED_LABELS,
@@ -693,8 +693,8 @@ fun DanmakuSettingsSheet(
     Spacer(Modifier.height(16.dp))
 
     DanmakuSliderHeader(
-        "弹幕屏蔽词",
-        if (blockWords.isEmpty()) "未添加" else "${blockWords.size} 个",
+        "Từ khóa chặn",
+        if (blockWords.isEmpty()) "Chưa thêm" else "${blockWords.size} từ",
         if (blockWords.isEmpty()) Color.White.copy(alpha = 0.45f) else pc.accent,
     )
     Spacer(Modifier.height(8.dp))
@@ -724,7 +724,7 @@ fun DanmakuSettingsSheet(
         ) {
             if (wordDraft.isEmpty()) {
                 Text(
-                    "输入屏蔽关键词…",
+                    "Nhập từ khóa cần chặn…",
                     color = Color.White.copy(alpha = 0.40f),
                     fontSize = 13.sp,
                     maxLines = 1,
@@ -753,12 +753,12 @@ fun DanmakuSettingsSheet(
                         .background(if (canAdd) pc.accentSoft else Color.White.copy(alpha = 0.06f))
                         .border(0.8.dp, if (canAdd) pc.accent.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f), RoundedCornerShape(12.dp)),
                 )
-                .pressClick(0.95f, enabled = canAdd, label = "添加屏蔽词") { submitWord() }
+                .pressClick(0.95f, enabled = canAdd, label = "Thêm từ khóa chặn") { submitWord() }
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                "添加",
+                "Thêm",
                 color = if (canAdd) pc.accent else Color.White.copy(alpha = 0.35f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -769,7 +769,7 @@ fun DanmakuSettingsSheet(
     if (blockWords.isEmpty()) {
         Spacer(Modifier.height(8.dp))
         Text(
-            "添加后将自动过滤包含该词的弹幕（不区分大小写）",
+            "Sẽ tự lọc bình luận chứa từ này (không phân biệt hoa thường)",
             color = Color.White.copy(alpha = 0.42f),
             fontSize = 11.sp,
         )
@@ -804,7 +804,7 @@ fun DanmakuSettingsSheet(
                     )
                     Icon(
                         Icons.Filled.Close,
-                        contentDescription = "移除 $word",
+                        contentDescription = "Xóa $word",
                         tint = Color.White.copy(alpha = 0.58f),
                         modifier = Modifier.size(13.dp),
                     )

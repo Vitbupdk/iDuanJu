@@ -69,7 +69,7 @@ fun SiteFeedPage(site: CMSSite, onOpen: (String) -> Unit, isPrimary: Boolean = f
             if (!categories.isNullOrEmpty()) IdjApp.instance.cms.cacheCategories(site.key, categories)
         }
     }
-    val cats = remember(site.categories) { listOf("" to "最新") + site.categories.map { it.id to it.name } }
+    val cats = remember(site.categories) { listOf("" to "Mới nhất") + site.categories.map { it.id to it.name } }
     FeedGrid("cms:" + site.key, cats, { cat, page ->
         val o = MacCMS.fetch(site.api, buildMap { put("ac", "detail"); put("pg", page.toString()); if (cat.isNotEmpty()) put("t", cat) })
         if (cat.isEmpty() && page == 1) MacCMS.parseCategories(o).takeIf { it.isNotEmpty() }?.let { IdjApp.instance.cms.cacheCategories(site.key, it) }
@@ -81,14 +81,14 @@ fun SiteFeedPage(site: CMSSite, onOpen: (String) -> Unit, isPrimary: Boolean = f
 @Composable
 fun PluginFeedPage(p: app.iduanju.plugin.PluginStore.Installed, onOpen: (String) -> Unit, isPrimary: Boolean = false) {
     val cacheKey = "plugin:" + p.id
-    var cats by remember(p.id) { mutableStateOf(FeedGridCache.categories[cacheKey] ?: listOf("" to "推荐")) }
+    var cats by remember(p.id) { mutableStateOf(FeedGridCache.categories[cacheKey] ?: listOf("" to "Đề xuất")) }
     val mainHandler = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     FeedGrid(cacheKey, cats, { cat, page ->
         val v = IdjApp.instance.plugins.video(p.id)
         try {
             val r = v.list(cat, page)
             if (cat.isEmpty()) v.categories.takeIf { it.isNotEmpty() }?.let { cs ->
-                val list = if (cs.any { it.isHome }) cs.map { it.id to it.name } else listOf("" to "推荐") + cs.map { it.id to it.name }
+                val list = if (cs.any { it.isHome }) cs.map { it.id to it.name } else listOf("" to "Đề xuất") + cs.map { it.id to it.name }
                 FeedGridCache.categories[cacheKey] = list
                 // Never mutate Compose snapshot state from Dispatchers.IO.
                 mainHandler.post { if (cats != list) cats = list }
@@ -150,8 +150,8 @@ fun FeedGrid(key: String, cats: List<Pair<String, String>>, load: (String, Int) 
             error = null
             verify = null
         } catch (e: CancellationException) { throw e }
-        catch (e: app.iduanju.core.util.VerificationRequiredException) { verify = e; error = "需要验证" }
-        catch (e: Exception) { error = e.message ?: "加载失败" }
+        catch (e: app.iduanju.core.util.VerificationRequiredException) { verify = e; error = "Cần xác minh" }
+        catch (e: Exception) { error = e.message ?: "Tải thất bại" }
         finally {
             loading = false
             refreshing = false
@@ -196,10 +196,10 @@ fun FeedGrid(key: String, cats: List<Pair<String, String>>, load: (String, Int) 
                     val v = verify
                     when {
                         v != null -> item("state", full, "state") { app.iduanju.huangguo.VerifyRequiredState(v) { scope.launch { more() } } }
-                        error != null -> item("state", full, "state") { ErrorState("加载失败", note = error) { scope.launch { more() } } }
+                        error != null -> item("state", full, "state") { ErrorState("Tải thất bại", note = error) { scope.launch { more() } } }
                         loading || !bucket.loaded -> items(cols * 3, key = { "skeleton$it" }, contentType = { "skeleton" }) { PosterSkeleton() }
                         else -> item("state", full, "state") {
-                            EmptyState("该分类暂无内容", note = "部分采集站的父分类不直接提供资源，请选择动作片、国产剧等具体分类。", icon = Icons.Rounded.VideoLibrary)
+                            EmptyState("Danh mục này chưa có nội dung", note = "Một số danh mục cha không trả dữ liệu trực tiếp, hãy chọn danh mục con cụ thể.", icon = Icons.Rounded.VideoLibrary)
                         }
                     }
                 } else item("footer", full, "footer") {
@@ -208,7 +208,7 @@ fun FeedGrid(key: String, cats: List<Pair<String, String>>, load: (String, Int) 
                         when {
                             loading && !refreshing -> GlassSpinner(size = 24.dp)
                             v != null -> app.iduanju.huangguo.VerifyRequiredState(v) { scope.launch { more() } }
-                            error != null -> GlassTextButton(error!! + " · 点击重试", color = c.secondary, fontSize = 13.sp) { scope.launch { more() } }
+                            error != null -> GlassTextButton(error!! + " · Chạm thử lại", color = c.secondary, fontSize = 13.sp) { scope.launch { more() } }
                         }
                     }
                 }
@@ -260,7 +260,7 @@ private fun CategoryChips(cats: List<Pair<String, String>>, selected: Int, state
 internal fun BackToTopDisc(modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier.size(46.dp).ymControlSurface(CircleShape, floating = true)
-            .pressClick(0.92f, true, "返回顶部", onClick),
+            .pressClick(0.92f, true, "Lên đầu trang", onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Rounded.VerticalAlignTop, null, Modifier.size(20.dp), tint = IdjThemeColors.text)
@@ -272,7 +272,7 @@ internal fun BackToTopDisc(modifier: Modifier = Modifier, onClick: () -> Unit) {
 private fun RefreshDisc(refreshing: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier.size(46.dp).ymControlSurface(CircleShape, floating = true)
-            .pressClick(0.92f, enabled, "刷新列表", onClick),
+            .pressClick(0.92f, enabled, "Làm mới", onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (refreshing) GlassSpinner(size = 20.dp, stroke = 2.dp)

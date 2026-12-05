@@ -78,9 +78,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal enum class PluginWorkbenchMode(val label: String) {
-    WORKBENCH("频道工作台"),
-    SUBS("订阅"),
-    CMS("采集站"),
+    WORKBENCH("Kênh"),
+    SUBS("Đăng ký"),
+    CMS("CMS"),
 }
 
 internal data class BucketStyle(val key: String, val label: String, val icon: ImageVector, val tint: Color)
@@ -93,13 +93,13 @@ internal fun bucketKeyFor(type: String): String = when (type) {
 }
 
 internal fun bucketStyle(c: IdjColors, key: String): BucketStyle = when (key) {
-    "shortdrama" -> BucketStyle(key, "短剧", Icons.Outlined.Bolt, c.accent)
-    "novel" -> BucketStyle(key, "小说", Icons.AutoMirrored.Outlined.MenuBook, if (c.dark) Color(0xFF60A5FA) else Color(0xFF2563EB))
-    "comic" -> BucketStyle(key, "漫画", Icons.Outlined.CollectionsBookmark, if (c.dark) Color(0xFFA78BFA) else Color(0xFF7C3AED))
-    "music" -> BucketStyle(key, "音乐", Icons.Outlined.MusicNote, c.favorite)
-    "video" -> BucketStyle(key, "长视频", Icons.Outlined.Movie, c.accentWarm)
-    "live" -> BucketStyle(key, "直播", Icons.Outlined.LiveTv, c.danger)
-    else -> BucketStyle(key, "其他", Icons.Outlined.Extension, c.secondary)
+    "shortdrama" -> BucketStyle(key, "Phim ngắn", Icons.Outlined.Bolt, c.accent)
+    "novel" -> BucketStyle(key, "Tiểu thuyết", Icons.AutoMirrored.Outlined.MenuBook, if (c.dark) Color(0xFF60A5FA) else Color(0xFF2563EB))
+    "comic" -> BucketStyle(key, "Truyện tranh", Icons.Outlined.CollectionsBookmark, if (c.dark) Color(0xFFA78BFA) else Color(0xFF7C3AED))
+    "music" -> BucketStyle(key, "Nhạc", Icons.Outlined.MusicNote, c.favorite)
+    "video" -> BucketStyle(key, "Phim dài", Icons.Outlined.Movie, c.accentWarm)
+    "live" -> BucketStyle(key, "Trực tiếp", Icons.Outlined.LiveTv, c.danger)
+    else -> BucketStyle(key, "Khác", Icons.Outlined.Extension, c.secondary)
 }
 
 /**
@@ -166,21 +166,21 @@ fun PluginsScreen(onBack: () -> Unit) {
         scope.launch {
             try { report(withContext(Dispatchers.IO) { work() }, null) }
             catch (e: PluginException) { report(null, e.friendly) }
-            catch (e: Exception) { report(null, e.message ?: "失败") }
+            catch (e: Exception) { report(null, e.message ?: "Thất bại") }
             busy = false
         }
     }
 
     suspend fun describe(r: PluginStore.Pasted) = when (r) {
-        is PluginStore.Pasted.Plugin -> "已安装「${r.rec.name}」${r.rec.version}"
+        is PluginStore.Pasted.Plugin -> "Đã cài «${r.rec.name}» ${r.rec.version}"
         is PluginStore.Pasted.Subscription -> {
             withContext(Dispatchers.Main) { mode = PluginWorkbenchMode.SUBS }
-            "已添加订阅（${r.sub.plugins.size} 个插件 / ${r.sub.cms.size} 个采集站），点击订阅按分类挑装"
+            "Đã thêm đăng ký (${r.sub.plugins.size} plugin / ${r.sub.cms.size} CMS), chạm để chọn cài đặt"
         }
         is PluginStore.Pasted.TVBox -> when (val t = withContext(Dispatchers.Main) { IdjApp.instance.tvbox.importText(r.source) }) {
-            is ImportResult.Imported -> "已导入 TVBox 配置「${t.repo.name}」（${t.repo.sites.size} 个站点 / ${t.repo.lives.size} 个直播），在 TVBox 页使用"
-            is ImportResult.Depot -> "已添加多仓「${t.depot.name}」（${t.depot.entries.size} 个配置），在 TVBox 页选择"
-            is ImportResult.Attachment -> "已保存「${t.name}」，供本地 TVBox 配置引用"
+            is ImportResult.Imported -> "Đã nhập TVBox «${t.repo.name}» (${t.repo.sites.size} nguồn / ${t.repo.lives.size} kênh), mở ở mục TVBox"
+            is ImportResult.Depot -> "Đã thêm kho «${t.depot.name}» (${t.depot.entries.size} cấu hình), chọn ở mục TVBox"
+            is ImportResult.Attachment -> "Đã lưu «${t.name}» cho cấu hình TVBox cục bộ"
         }
     }
 
@@ -188,7 +188,7 @@ fun PluginsScreen(onBack: () -> Unit) {
         if (uris.isNotEmpty()) run {
             if (uris.size == 1) {
                 val uri = uris.first()
-                val rawBytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("读取文件失败")
+                val rawBytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Đọc tệp thất bại")
                 if (app.iduanju.data.AppBackup.isBackupData(rawBytes)) {
                     return@run app.iduanju.data.AppBackup.restore(ctx, rawBytes).toastText
                 }
@@ -199,7 +199,7 @@ fun PluginsScreen(onBack: () -> Unit) {
                 var ok = 0; var failed = 0
                 for (uri in uris) {
                     runCatching {
-                        val rawBytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("读取文件失败")
+                        val rawBytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Đọc tệp thất bại")
                         if (app.iduanju.data.AppBackup.isBackupData(rawBytes)) {
                             app.iduanju.data.AppBackup.restore(ctx, rawBytes)
                         } else {
@@ -209,7 +209,7 @@ fun PluginsScreen(onBack: () -> Unit) {
                         }
                     }.onSuccess { ok++ }.onFailure { failed++ }
                 }
-                "批量导入完成：成功 $ok 个" + if (failed > 0) "，失败 $failed 个" else ""
+                "Nhập hàng loạt xong: Thành công $ok" + if (failed > 0) ", Thất bại $failed" else ""
             }
         }
     }
@@ -278,7 +278,7 @@ fun PluginsScreen(onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         SubPage(
-            title = activeSub?.name?.ifEmpty { "订阅详情" } ?: "插件",
+            title = activeSub?.name?.ifEmpty { "Chi tiết đăng ký" } ?: "Plugin",
             onBack = { if (activeSub != null) selectedSubUrl = null else onBack() },
             pinned = {
                 val st = if (activeSub != null) subDetailListState else listState
@@ -296,14 +296,14 @@ fun PluginsScreen(onBack: () -> Unit) {
                         if (!busy) run {
                             val updated = store.refreshSubscription(sub.url)
                             updated?.error?.let { throw PluginException("E_INSTALL", it) }
-                            "已刷新「${updated?.name?.ifEmpty { sub.name } ?: sub.name}」"
+                            "Đã làm mới «${updated?.name?.ifEmpty { sub.name } ?: sub.name}»"
                         }
                     },
                     onDeleteSub = { sub -> removing = "sub:${sub.url}" to sub.name.ifEmpty { sub.url } },
                     onRefreshAll = {
                         if (!busy) run {
                             store.refreshSubscriptions()
-                            "已并发检查 ${store.subscriptions.size} 个订阅更新"
+                            "Đã kiểm tra ${store.subscriptions.size} nguồn đăng ký"
                         }
                     },
                     onOpenDialog = { dialog = it },
@@ -410,7 +410,7 @@ fun PluginsScreen(onBack: () -> Unit) {
             onBatchEnable = { on ->
                 val n = store.setEnabledBatch(selectedIds.toSet(), on)
                 selectedIds.clear()
-                report(if (on) "已批量启用 $n 个插件" else "已批量停用 $n 个插件", null)
+                report(if (on) "Đã bật $n plugin" else "Đã tắt $n plugin", null)
             },
             onRequestBatchDelete = { confirmBatchDelete = true },
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 14.dp),
@@ -428,29 +428,29 @@ fun PluginsScreen(onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 GlassSpinner(size = 18.dp, stroke = 2.dp)
-                Text(message ?: "正在处理…", color = c.text, fontSize = 14.sp)
+                Text(message ?: "Đang xử lý…", color = c.text, fontSize = 14.sp)
             }
         }
     }
 
     when (dialog) {
         "url", "sub" -> InputDialog(
-            if (dialog == "url") "从网址添加" else "添加订阅地址",
-            if (dialog == "url") "插件 / manifest / 订阅列表的 https 链接" else "订阅列表 https 链接",
+            if (dialog == "url") "Thêm từ URL" else "Thêm địa chỉ đăng ký",
+            if (dialog == "url") "Liên kết HTTPS của plugin / manifest / subscription" else "Liên kết HTTPS danh sách đăng ký",
             onDismiss = { dialog = null },
         ) { text ->
             dialog = null; run { describe(store.interpret(text)) }
         }
         "paste" -> PasteDialog(onDismiss = { dialog = null }) { text -> dialog = null; run { describe(store.interpret(text, "paste")) } }
         "cms" -> CMSDialog(adultUnlocked = adult, onDismiss = { dialog = null }) { name, api, isAdult ->
-            dialog = null; run { val s = cms.add(name, api, isAdult); "已添加「${s.name}」· ${s.categories.size} 个分类" }
+            dialog = null; run { val s = cms.add(name, api, isAdult); "Đã thêm «${s.name}» · ${s.categories.size} danh mục" }
         }
     }
     loginPluginId?.let { pid ->
         PluginLoginDialog(
             pluginId = pid,
             onDismiss = { loginPluginId = null },
-            onLoggedIn = { name -> report("已登录：$name", null) },
+            onLoggedIn = { name -> report("Đã đăng nhập: $name", null) },
         )
     }
     viewingLogPlugin?.let { (pid, pname) ->
@@ -474,9 +474,9 @@ fun PluginsScreen(onBack: () -> Unit) {
     removing?.let { (key, name) ->
         GlassConfirm(
             onDismissRequest = { removing = null },
-            title = "删除「$name」？",
-            message = if (key.startsWith("sub:")) "只删除订阅，已安装的插件保留。" else "删除后可以重新添加。",
-            confirmText = "删除",
+            title = "Xóa «$name»?",
+            message = if (key.startsWith("sub:")) "Chỉ xóa đăng ký, các plugin đã cài vẫn giữ nguyên." else "Xóa xong vẫn có thể thêm lại.",
+            confirmText = "Xóa",
             destructive = true,
             onConfirm = {
                 val id = key.substringAfter(':')
@@ -489,23 +489,23 @@ fun PluginsScreen(onBack: () -> Unit) {
                     }
                 }
                 removing = null
-                report("已删除「$name」", null)
+                report("Đã xóa «$name»", null)
             },
         )
     }
     if (confirmBatchDelete) {
         GlassConfirm(
             onDismissRequest = { confirmBatchDelete = false },
-            title = "批量卸载 ${selectedIds.size} 个插件？",
-            message = "卸载后将移除所选插件包及本地存储，可随时从订阅或本地文件重新安装。",
-            confirmText = "批量卸载",
+            title = "Gỡ cài đặt ${selectedIds.size} plugin?",
+            message = "Gỡ bỏ các gói plugin đã chọn và dữ liệu cục bộ; có thể cài lại bất kỳ lúc nào.",
+            confirmText = "Gỡ hàng loạt",
             destructive = true,
             onConfirm = {
                 val n = store.removeBatch(selectedIds.toSet())
                 selectedIds.clear()
                 batchMode = false
                 confirmBatchDelete = false
-                report("已批量卸载 $n 个插件", null)
+                report("Đã gỡ $n plugin", null)
             },
         )
     }
@@ -528,13 +528,13 @@ private fun PluginsTopBarTrailing(
     val c = IdjThemeColors
     if (activeSub != null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PlainIconButton(Icons.Outlined.Refresh, "刷新此订阅", tint = c.text, iconSize = 20.dp) { onRefreshSub(activeSub) }
-            PlainIconButton(Icons.Outlined.Delete, "删除订阅", tint = c.danger, iconSize = 20.dp) { onDeleteSub(activeSub) }
+            PlainIconButton(Icons.Outlined.Refresh, "Làm mới đăng ký", tint = c.text, iconSize = 20.dp) { onRefreshSub(activeSub) }
+            PlainIconButton(Icons.Outlined.Delete, "Xóa đăng ký", tint = c.danger, iconSize = 20.dp) { onDeleteSub(activeSub) }
         }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box {
-                PlainIconButton(Icons.Outlined.Sync, "检查更新", tint = if (hasUpdates) c.accentWarm else c.text, iconSize = 20.dp) {
+                PlainIconButton(Icons.Outlined.Sync, "Kiểm tra cập nhật", tint = if (hasUpdates) c.accentWarm else c.text, iconSize = 20.dp) {
                     if (!busy) onRefreshAll()
                 }
                 if (hasUpdates) {
@@ -542,15 +542,15 @@ private fun PluginsTopBarTrailing(
                 }
             }
             Box {
-                PlainIconButton(Icons.Outlined.Add, "添加插件或订阅", tint = c.accent, iconSize = 22.dp) { onToggleAddMenu(true) }
+                PlainIconButton(Icons.Outlined.Add, "Thêm plugin / đăng ký", tint = c.accent, iconSize = 22.dp) { onToggleAddMenu(true) }
                 GlassMenu(addMenuOpen, { onToggleAddMenu(false) }) {
-                    GlassMenuItem("从网址添加", icon = ProfileIcons.link) { onToggleAddMenu(false); onOpenDialog("url") }
-                    GlassMenuItem("从文件导入（支持多选）", icon = ProfileIcons.file) { onToggleAddMenu(false); onPickFiles() }
-                    GlassMenuItem("粘贴插件 / M3U / TVBox", icon = ProfileIcons.paste) { onToggleAddMenu(false); onOpenDialog("paste") }
+                    GlassMenuItem("Thêm từ URL", icon = ProfileIcons.link) { onToggleAddMenu(false); onOpenDialog("url") }
+                    GlassMenuItem("Nhập từ tệp (chọn nhiều)", icon = ProfileIcons.file) { onToggleAddMenu(false); onPickFiles() }
+                    GlassMenuItem("Dán Plugin / M3U / TVBox", icon = ProfileIcons.paste) { onToggleAddMenu(false); onOpenDialog("paste") }
                     GlassMenuDivider()
-                    GlassMenuItem("添加订阅地址", icon = Icons.Outlined.RssFeed) { onToggleAddMenu(false); onOpenDialog("sub") }
+                    GlassMenuItem("Thêm địa chỉ đăng ký", icon = Icons.Outlined.RssFeed) { onToggleAddMenu(false); onOpenDialog("sub") }
                     if (enableCMS) {
-                        GlassMenuItem("添加采集站（苹果 CMS）", icon = ProfileIcons.server) { onToggleAddMenu(false); onOpenDialog("cms") }
+                        GlassMenuItem("Thêm nguồn CMS", icon = ProfileIcons.server) { onToggleAddMenu(false); onOpenDialog("cms") }
                     }
                 }
             }
@@ -799,18 +799,18 @@ private fun LazyListScope.channelWorkbenchItems(
         item("wb_empty_zero") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.Extension,
-                title = "还没有安装任何插件",
-                sub = "点击右上角「+」从网址、本地文件、剪贴板或订阅源导入 .idjplugin 插件包。",
-                actionLabel = "从网址或订阅添加",
+                title = "Chưa cài plugin nào",
+                sub = "Nhấn «+» ở góc trên phải để nhập gói .idjplugin từ URL, tệp hoặc nguồn đăng ký.",
+                actionLabel = "Thêm từ URL / Đăng ký",
             ) { onOpenDialog("url") }
         }
     } else if (activeBuckets.isEmpty()) {
         item("wb_empty_filter") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.FilterAltOff,
-                title = "没有匹配的插件",
-                sub = "请更换搜索关键词或清除状态筛选。",
-                actionLabel = "重置筛选",
+                title = "Không có plugin phù hợp",
+                sub = "Hãy đổi từ khóa hoặc xóa bộ lọc trạng thái.",
+                actionLabel = "Đặt lại bộ lọc",
             ) { onSearchChange(""); onFilterChange("all") }
         }
     } else {
@@ -859,12 +859,12 @@ private fun LazyListScope.channelWorkbenchItems(
                     val selected = p.id in selectedIds
                     val accountPart = when {
                         !allowsLogin -> null
-                        prof != null -> "已登录：${prof.nickname}" + (syncNote?.let { " · $it" } ?: "")
-                        else -> "支持账号登录"
+                        prof != null -> "Đã đăng nhập: ${prof.nickname}" + (syncNote?.let { " · $it" } ?: "")
+                        else -> "Hỗ trợ đăng nhập"
                     }
                     val subText = listOfNotNull(
-                        "v${p.version} · ${originLabel(p.origin)} · ${if (p.enabled) "已启用" else "已停用"}",
-                        updatePair?.second?.version?.let { "可更新至 v$it" },
+                        "v${p.version} · ${originLabel(p.origin)} · ${if (p.enabled) "Đã bật" else "Đã tắt"}",
+                        updatePair?.second?.version?.let { "Có bản mới v$it" },
                         accountPart,
                     ).joinToString("\n")
 
@@ -884,9 +884,9 @@ private fun LazyListScope.channelWorkbenchItems(
                         WorkbenchPluginRow(
                             title = p.name,
                             tags = listOfNotNull(
-                                if (updatePair != null) "可更新" else null,
-                                if (prof != null) "已登录" else null,
-                                if (p.extraDomains.isNotEmpty()) "授权域 +${p.extraDomains.size}" else null,
+                                if (updatePair != null) "Có bản mới" else null,
+                                if (prof != null) "Đã đăng nhập" else null,
+                                if (p.extraDomains.isNotEmpty()) "Tên miền +${p.extraDomains.size}" else null,
                                 if (p.adult) "18+" else null,
                             ),
                             sub = subText,
@@ -898,34 +898,34 @@ private fun LazyListScope.channelWorkbenchItems(
                             extraActions = buildList {
                                 if (updatePair != null) {
                                     val (subUrl, entry) = updatePair
-                                    add("更新到 v${entry.version}" to {
+                                    add("Cập nhật v${entry.version}" to {
                                         if (!busy) runTask { describePasted(store.interpret(entry.manifest, "订阅：$subUrl")) }
                                     })
                                 }
                                 if (allowsLogin) {
                                     if (prof == null) {
-                                        add("登录账号" to { onOpenLogin(p.id) })
+                                        add("Đăng nhập" to { onOpenLogin(p.id) })
                                     } else {
-                                        add("立即同步" to {
+                                        add("Đồng bộ ngay" to {
                                             scope.launch {
                                                 accounts.syncAccount(p.id, force = true)
-                                                report(accounts.lastSyncNote[p.id] ?: "同步完成", null)
+                                                report(accounts.lastSyncNote[p.id] ?: "Đồng bộ hoàn tất", null)
                                             }
                                         })
-                                        add("退出账号" to {
+                                        add("Đăng xuất" to {
                                             scope.launch {
                                                 accounts.logout(p.id)
-                                                report("已退出「${p.name}」账号", null)
+                                                report("Đã đăng xuất «${p.name}»", null)
                                             }
                                         })
                                     }
                                 }
-                                val domLabel = if (p.extraDomains.isNotEmpty()) "域名权限（+${p.extraDomains.size}）" else "域名权限"
+                                val domLabel = if (p.extraDomains.isNotEmpty()) "Quyền tên miền (+${p.extraDomains.size})" else "Quyền tên miền"
                                 add(domLabel to { onOpenDomains(p.id, p.name) })
-                                add("查看运行日志" to { onOpenLogs(p.id, p.name) })
-                                add("清除 Cookie 与存储" to {
+                                add("Xem nhật ký chạy" to { onOpenLogs(p.id, p.name) })
+                                add("Xóa Cookie & dữ liệu" to {
                                     store.clearData(p.id)
-                                    report("已清除「${p.name}」的数据", null)
+                                    report("Đã xóa dữ liệu «${p.name}»", null)
                                 })
                             },
                             onRemove = { onRemove("plugin:${p.id}", p.name) },
@@ -941,7 +941,7 @@ private fun LazyListScope.channelWorkbenchItems(
     if (hiddenAdultCount > 0) {
         item("hidden_adult_note") {
             Text(
-                "另有 $hiddenAdultCount 个 18+ 插件已隐藏：在「片源管理」解锁后显示。",
+                "Còn $hiddenAdultCount plugin 18+ đang ẩn: mở khóa trong «Quản lý nguồn».",
                 color = c.secondary,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -955,15 +955,15 @@ private fun LazyListScope.channelWorkbenchItems(
         item("bundled_hdr") {
             Spacer(Modifier.height(10.dp))
             Group(
-                "推荐插件（App 内置）",
-                footer = if (visibleBundled.isEmpty()) "App 内置了 ${bundled.size} 个成人视频与漫画插件，在「片源管理」打开成人内容后显示。" else null,
+                "Plugin đề xuất (tích hợp sẵn)",
+                footer = if (visibleBundled.isEmpty()) "Ứng dụng tích hợp ${bundled.size} plugin 18+, bật nội dung 18+ trong «Quản lý nguồn» để xem." else null,
             ) {
                 if (missingBundled.size > 1) {
-                    LinkRow("一键安装全部推荐（${missingBundled.size}）", ProfileIcons.add) {
+                    LinkRow("Cài tất cả đề xuất (${missingBundled.size})", ProfileIcons.add) {
                         if (!busy) runTask {
                             var ok = 0
                             for ((file, _) in missingBundled) runCatching { store.install(store.bundledText(file), "内置") }.onSuccess { ok++ }
-                            "已安装 $ok 个推荐插件"
+                            "Đã cài $ok plugin đề xuất"
                         }
                     }
                     RowDivider()
@@ -975,11 +975,11 @@ private fun LazyListScope.channelWorkbenchItems(
                     EntryRow(
                         m.name,
                         listOfNotNull(m.type?.label, if (m.adult) "18+" else null),
-                        when { inst == null -> "安装"; newer -> "更新"; else -> null },
+                        when { inst == null -> "Cài đặt"; newer -> "Cập nhật"; else -> null },
                         sub = m.description,
                         padded = true,
                     ) {
-                        runTask { val r = store.install(store.bundledText(file), "内置"); "已安装「${r.name}」${r.version}" }
+                        runTask { val r = store.install(store.bundledText(file), "内置"); "Đã cài «${r.name}» ${r.version}" }
                     }
                 }
             }
@@ -988,7 +988,7 @@ private fun LazyListScope.channelWorkbenchItems(
 
     item("sandbox_footer") {
         Text(
-            "插件运行在 QuickJS 沙箱中，仅能访问 manifest 声明的域名；未成年相关内容一律过滤。",
+            "Plugin chạy trong hộp cát QuickJS, chỉ truy cập tên miền trong manifest; nội dung vị thành niên luôn bị lọc.",
             color = c.tertiary,
             fontSize = 11.5.sp,
             lineHeight = 16.sp,
@@ -1035,17 +1035,17 @@ private fun LazyListScope.subscriptionListItems(
 
     item("sub_l1_controls") {
         Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassSearchField(subListSearch, onSubListSearchChange, placeholder = "搜索订阅名称或链接", minHeight = 40.dp)
+            GlassSearchField(subListSearch, onSubListSearchChange, placeholder = "Tìm tên hoặc URL đăng ký", minHeight = 40.dp)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                WorkbenchChip("全部 ${store.subscriptions.size}", subListFilter == "all") { onSubListFilterChange("all") }
-                if (subsWithUpdates > 0) WorkbenchChip("有更新 $subsWithUpdates", subListFilter == "updates", tint = c.accentWarm) { onSubListFilterChange("updates") }
-                if (failedSubCount > 0) WorkbenchChip("失败 $failedSubCount", subListFilter == "failed", tint = c.danger) { onSubListFilterChange("failed") }
+                WorkbenchChip("Tất cả ${store.subscriptions.size}", subListFilter == "all") { onSubListFilterChange("all") }
+                if (subsWithUpdates > 0) WorkbenchChip("Có cập nhật $subsWithUpdates", subListFilter == "updates", tint = c.accentWarm) { onSubListFilterChange("updates") }
+                if (failedSubCount > 0) WorkbenchChip("Lỗi $failedSubCount", subListFilter == "failed", tint = c.danger) { onSubListFilterChange("failed") }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton("添加订阅", Modifier.weight(1f), icon = Icons.Outlined.Add, small = true, height = 34.dp) { onOpenDialog("sub") }
+                PillButton("Thêm đăng ký", Modifier.weight(1f), icon = Icons.Outlined.Add, small = true, height = 34.dp) { onOpenDialog("sub") }
                 if (store.subscriptions.isNotEmpty()) {
                     PillButton(
-                        if (busy) "刷新中…" else "刷新全部",
+                        if (busy) "Đang làm mới…" else "Làm mới tất cả",
                         Modifier.weight(1f),
                         icon = Icons.Outlined.Sync,
                         tone = PillTone.Ink,
@@ -1053,17 +1053,17 @@ private fun LazyListScope.subscriptionListItems(
                         height = 34.dp,
                         enabled = !busy,
                     ) {
-                        runTask { store.refreshSubscriptions(); "已并发刷新 ${store.subscriptions.size} 个订阅" }
+                        runTask { store.refreshSubscriptions(); "Đã làm mới ${store.subscriptions.size} đăng ký" }
                     }
                 }
                 if (failedSubCount > 0) {
                     Box(
                         Modifier.height(34.dp).clip(CircleShape).background(c.dangerSoft)
-                            .clickable { report("已清理 ${store.removeFailedSubscriptions()} 个失效订阅", null) }
+                            .clickable { report("Đã xóa ${store.removeFailedSubscriptions()} đăng ký lỗi", null) }
                             .padding(horizontal = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("清失效", color = c.danger, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Xóa lỗi", color = c.danger, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1074,18 +1074,18 @@ private fun LazyListScope.subscriptionListItems(
         item("sub_empty_zero") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.RssFeed,
-                title = "还没有添加任何订阅源",
-                sub = "添加 subscription.json 链接后，可按分类搜索并按需挑装，不再铺满整页。",
-                actionLabel = "添加订阅地址",
+                title = "Chưa thêm nguồn đăng ký nào",
+                sub = "Thêm liên kết subscription.json để tìm kiếm và cài đặt plugin theo nhóm.",
+                actionLabel = "Thêm địa chỉ đăng ký",
             ) { onOpenDialog("sub") }
         }
     } else if (filteredSubs.isEmpty()) {
         item("sub_empty_filter") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.SearchOff,
-                title = "没有匹配的订阅源",
-                sub = "尝试更换关键词或切换状态筛选。",
-                actionLabel = "重置筛选",
+                title = "Không có đăng ký phù hợp",
+                sub = "Thử đổi từ khóa hoặc bộ lọc trạng thái.",
+                actionLabel = "Đặt lại bộ lọc",
             ) { onSubListSearchChange(""); onSubListFilterChange("all") }
         }
     } else {
@@ -1130,15 +1130,15 @@ private fun LazyListScope.macCmsListItems(
     item("cms_controls") {
         val c = IdjThemeColors
         Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassSearchField(cmsSearch, onCmsSearchChange, placeholder = "搜索采集站名称或接口地址", minHeight = 40.dp)
+            GlassSearchField(cmsSearch, onCmsSearchChange, placeholder = "Tìm tên hoặc API nguồn CMS", minHeight = 40.dp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WorkbenchChip("全部 ${visibleCms.size}", cmsFilter == "all") { onCmsFilterChange("all") }
-                    WorkbenchChip("已启用", cmsFilter == "enabled", tint = c.ok) { onCmsFilterChange("enabled") }
-                    WorkbenchChip("已停用", cmsFilter == "disabled") { onCmsFilterChange("disabled") }
+                    WorkbenchChip("Tất cả ${visibleCms.size}", cmsFilter == "all") { onCmsFilterChange("all") }
+                    WorkbenchChip("Đã bật", cmsFilter == "enabled", tint = c.ok) { onCmsFilterChange("enabled") }
+                    WorkbenchChip("Đã tắt", cmsFilter == "disabled") { onCmsFilterChange("disabled") }
                     if (visibleCms.any { it.adult }) WorkbenchChip("18+", cmsFilter == "adult", tint = c.danger) { onCmsFilterChange("adult") }
                 }
-                PillButton("添加", icon = Icons.Outlined.Add, small = true, height = 32.dp) { onOpenDialog("cms") }
+                PillButton("Thêm", icon = Icons.Outlined.Add, small = true, height = 32.dp) { onOpenDialog("cms") }
             }
         }
     }
@@ -1147,18 +1147,18 @@ private fun LazyListScope.macCmsListItems(
         item("cms_empty_zero") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.Dns,
-                title = "暂未添加苹果 CMS 采集站",
-                sub = "采集站使用内置苹果 CMS v10 适配器（?ac=list / ?ac=detail），仅支持 HTTPS 直链播放。",
-                actionLabel = "添加采集站",
+                title = "Chưa thêm nguồn CMS nào",
+                sub = "Dùng bộ chuyển đổi MacCMS v10 (?ac=list / ?ac=detail), chỉ hỗ trợ phát HTTPS.",
+                actionLabel = "Thêm nguồn CMS",
             ) { onOpenDialog("cms") }
         }
     } else if (filteredCms.isEmpty()) {
         item("cms_empty_filter") {
             EmptyWorkbenchCard(
                 icon = Icons.Outlined.FilterAltOff,
-                title = "没有匹配的采集站",
-                sub = "请更换搜索关键词或重置筛选。",
-                actionLabel = "重置筛选",
+                title = "Không có nguồn CMS phù hợp",
+                sub = "Đổi từ khóa hoặc đặt lại bộ lọc.",
+                actionLabel = "Đặt lại bộ lọc",
             ) { onCmsSearchChange(""); onCmsFilterChange("all") }
         }
     } else {
@@ -1168,7 +1168,7 @@ private fun LazyListScope.macCmsListItems(
                     ProfileIcons.server,
                     s.name,
                     if (s.adult) listOf("18+") else emptyList(),
-                    "${runCatching { java.net.URI(s.api).host }.getOrNull() ?: ""} · ${s.categories.size} 个分类",
+                    "${runCatching { java.net.URI(s.api).host }.getOrNull() ?: ""} · ${s.categories.size} danh mục",
                     s.enabled,
                     onToggle = { cms.setEnabled(s.key, it) },
                 ) { onRemove("cms:${s.key}", s.name) }

@@ -166,16 +166,16 @@ fun RootScreen(initialRoute: String? = null) {
         val musicPlayer = app.iduanju.IdjApp.instance.musicPlayer
         val showChromeNav = atRoot && !((route == "home" || route == "novel") && novelImmersive)
         val navItems = buildList<Pair<String, @Composable (Boolean) -> Unit>> {
-            add("首页" to { on -> YMTabIcon(YMTabGlyph.HOME, size = 21.dp, active = on) })
+            add("Trang chủ" to { on -> YMTabIcon(YMTabGlyph.HOME, size = 21.dp, active = on) })
             if (showTVBoxTab) {
                 add("TVBox" to { on -> YMTabIcon(YMTabGlyph.TVBOX, size = 21.dp, active = on) })
             }
-            add("找剧" to { on -> YMTabIcon(YMTabGlyph.DISCOVER, size = 21.dp, active = on) })
+            add("Tìm phim" to { on -> YMTabIcon(YMTabGlyph.DISCOVER, size = 21.dp, active = on) })
             if (showMusicTab) {
-                add("音乐" to { on -> YMTabIcon(YMTabGlyph.MUSIC, size = 21.dp, active = on) })
+                add("Nhạc" to { on -> YMTabIcon(YMTabGlyph.MUSIC, size = 21.dp, active = on) })
             }
             if (showNovelTab) {
-                add("小说" to { on ->
+                add("Truyện" to { on ->
                     Icon(
                         Icons.Filled.MenuBook,
                         contentDescription = null,
@@ -184,7 +184,7 @@ fun RootScreen(initialRoute: String? = null) {
                     )
                 })
             }
-            add("我的" to { on -> YMTabIcon(YMTabGlyph.PROFILE, size = 21.dp, active = on) })
+            add("Tôi" to { on -> YMTabIcon(YMTabGlyph.PROFILE, size = 21.dp, active = on) })
         }
         val goHome: () -> Unit = {
             if (nav.currentBackStackEntry?.destination?.route != "home" && !nav.popBackStack("home", inclusive = false)) {
@@ -216,7 +216,7 @@ fun RootScreen(initialRoute: String? = null) {
                 val musicIdx = tabRoutes.indexOf("music")
                 if (musicIdx >= 0) onSelectTab(musicIdx) else nav.navigate("music")
             } else if (r.startsWith("home/")) {
-                app.iduanju.ui.home.HomeJump.label = mapOf("channels" to "频道", "manga" to "漫画")[r.removePrefix("home/")]
+                app.iduanju.ui.home.HomeJump.label = mapOf("channels" to "Kênh", "manga" to "Truyện tranh")[r.removePrefix("home/")]
                 tab = 0
                 goHome()
             } else nav.navigate(r)
@@ -420,8 +420,8 @@ fun RootScreen(initialRoute: String? = null) {
                             val chartId = android.net.Uri.decode(e.arguments?.getString("id").orEmpty())
                             val chart = app.iduanju.music.MusicProviderHub.findCachedChart(chartId)
                             app.iduanju.music.MusicTrackListScreen(
-                                title = chart?.name ?: "榜单详情",
-                                subtitle = chart?.let { "${it.updatedLabel} · ${it.tracks.size} 首" } ?: "实时榜单",
+                                title = chart?.name ?: "Chi tiết BXH",
+                                subtitle = chart?.let { "${it.updatedLabel} · ${it.tracks.size} bài" } ?: "BXH trực tiếp",
                                 tracks = chart?.tracks.orEmpty(),
                                 canClone = chart != null,
                                 onBack = { nav.popBackStack() },
@@ -431,8 +431,8 @@ fun RootScreen(initialRoute: String? = null) {
                             val plId = android.net.Uri.decode(e.arguments?.getString("id").orEmpty())
                             val pl = app.iduanju.IdjApp.instance.musicStore.findPlaylistById(plId)
                             app.iduanju.music.MusicTrackListScreen(
-                                title = pl?.name ?: "歌单详情",
-                                subtitle = pl?.subtitle ?: "歌单",
+                                title = pl?.name ?: "Chi tiết playlist",
+                                subtitle = pl?.subtitle ?: "Playlist",
                                 tracks = pl?.tracks.orEmpty(),
                                 canClone = pl?.isCloud == true,
                                 remoteSource = pl?.source,

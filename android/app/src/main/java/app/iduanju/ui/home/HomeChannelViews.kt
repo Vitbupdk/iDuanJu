@@ -136,11 +136,11 @@ object HomeSubSel { val map = androidx.compose.runtime.mutableStateMapOf<String,
 object HomeJump { var label by androidx.compose.runtime.mutableStateOf<String?>(null) }
 
 private enum class HomeChannelBucket(val label: String) {
-    SHORTDRAMA("短剧插件"),
-    VIDEO("长视频插件"),
-    CMS("采集站"),
-    BUILTIN("内置与功能"),
-    OTHER("其他片源"),
+    SHORTDRAMA("Plugin Phim ngắn"),
+    VIDEO("Plugin Phim dài"),
+    CMS("Nguồn CMS"),
+    BUILTIN("Mặc định & Tính năng"),
+    OTHER("Nguồn khác"),
 }
 
 private fun homeBucketOf(item: HomePageRef): HomeChannelBucket = when (item.kind) {
@@ -183,7 +183,7 @@ internal fun ChannelSheet(
     val settings = IdjApp.instance.settings
     var manageMode by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf("全部") } // 全部 | 首页显示 | 已收起
+    var filter by remember { mutableStateOf("Tất cả") } // Tất cả | Hiện trang chủ | Đã ẩn
     val collapsedBuckets = remember { mutableStateListOf<HomeChannelBucket>() }
     val autoCollapsedBuckets = remember { mutableStateListOf<HomeChannelBucket>() }
     var featuresExpanded by remember { mutableStateOf(false) }
@@ -199,8 +199,8 @@ internal fun ChannelSheet(
             return false
         }
         return when (filter) {
-            "首页显示" -> !settings.isHiddenOnHome(item.key)
-            "已收起" -> settings.isHiddenOnHome(item.key)
+            "Hiện trang chủ" -> !settings.isHiddenOnHome(item.key)
+            "Đã ẩn" -> settings.isHiddenOnHome(item.key)
             else -> true
         }
     }
@@ -224,7 +224,7 @@ internal fun ChannelSheet(
         }
     }
 
-    GlassBottomSheet(onDismiss, title = "频道管理", doneText = "完成", scroll = true) {
+    GlassBottomSheet(onDismiss, title = "Quản lý kênh", doneText = "Xong", scroll = true) {
         Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ChannelOverviewStrip(
                 visibleCount = visibleItems.size,
@@ -236,11 +236,11 @@ internal fun ChannelSheet(
                 filter = filter,
                 onTapVisible = {
                     manageMode = false
-                    filter = if (filter == "首页显示") "全部" else "首页显示"
+                    filter = if (filter == "Hiện trang chủ") "Tất cả" else "Hiện trang chủ"
                 },
                 onTapHidden = {
                     manageMode = false
-                    filter = if (filter == "已收起") "全部" else "已收起"
+                    filter = if (filter == "Đã ẩn") "Tất cả" else "Đã ẩn"
                 },
                 onTapImported = { manageMode = !manageMode },
             )
@@ -248,11 +248,11 @@ internal fun ChannelSheet(
             ContinuityCapsuleTabs(
                 items = listOf(false, true),
                 selected = manageMode,
-                label = { if (it) "顶栏排序 (${visibleItems.size})" else "频道工作台 (${allItems.size})" },
+                label = { if (it) "Thứ tự thanh trên (${visibleItems.size})" else "Quản lý kênh (${allItems.size})" },
                 onSelect = { manageMode = it },
             )
 
-            GlassSearchField(search, { search = it }, Modifier.fillMaxWidth(), placeholder = "搜索频道、片源或分组…")
+            GlassSearchField(search, { search = it }, Modifier.fillMaxWidth(), placeholder = "Tìm kênh, nguồn hoặc nhóm…")
 
             if (!manageMode) {
                 ChannelWorkbenchBody(
@@ -265,7 +265,7 @@ internal fun ChannelSheet(
                     q = q,
                     filter = filter,
                     onFilterChange = { filter = it },
-                    onResetFilter = { search = ""; filter = "全部" },
+                    onResetFilter = { search = ""; filter = "Tất cả" },
                     collapsedBuckets = collapsedBuckets,
                     featuresExpanded = featuresExpanded,
                     onToggleFeaturesExpanded = { featuresExpanded = !featuresExpanded },
@@ -288,7 +288,7 @@ internal fun ChannelSheet(
                     importedItems = importedItems,
                     onJumpToHiddenWorkbench = {
                         manageMode = false
-                        filter = "已收起"
+                        filter = "Đã ẩn"
                     },
                 )
             }
@@ -313,26 +313,26 @@ private fun ChannelOverviewStrip(
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChannelStatTile(
             modifier = Modifier.weight(1f),
-            label = "首页显示",
+            label = "Hiện trang chủ",
             value = "$visibleCount",
             suffix = "/$totalCount",
             dotColor = if (visibleCount > 0) c.ok else c.tertiary,
-            active = !manageMode && filter == "首页显示",
+            active = !manageMode && filter == "Hiện trang chủ",
             onClick = onTapVisible,
         )
         ChannelStatTile(
             modifier = Modifier.weight(1f),
-            label = "已收起",
+            label = "Đã ẩn",
             value = "$hiddenCount",
             suffix = "",
             dotColor = if (hiddenCount > 0) c.accentWarm else c.tertiary,
             valueColor = if (hiddenCount > 0) c.accentWarm else c.text,
-            active = !manageMode && filter == "已收起",
+            active = !manageMode && filter == "Đã ẩn",
             onClick = onTapHidden,
         )
         ChannelStatTile(
             modifier = Modifier.weight(1f),
-            label = "导入片源",
+            label = "Nguồn đã nhập",
             value = "$importedVisibleCount",
             suffix = "/$importedTotalCount",
             dotColor = if (importedTotalCount > 0) c.accent else c.tertiary,
@@ -397,17 +397,17 @@ private fun ChannelWorkbenchBody(
 ) {
     val c = IdjThemeColors
     val settings = IdjApp.instance.settings
-    val autoExpand = q.isNotEmpty() || filter != "全部"
+    val autoExpand = q.isNotEmpty() || filter != "Tất cả"
     val anyCollapsed = activeBuckets.any { it in collapsedBuckets }
     val firstVisibleKey = visibleItems.firstOrNull()?.key
 
     // Status filter chips + expand/collapse all
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ToneChip("全部", filter == "全部", neutral = true, small = true, count = allItems.size) { onFilterChange("全部") }
-            ToneChip("首页显示", filter == "首页显示", small = true, count = visibleItems.size) { onFilterChange("首页显示") }
-            if (hiddenItems.isNotEmpty() || filter == "已收起") {
-                ToneChip("已收起", filter == "已收起", small = true, count = hiddenItems.size) { onFilterChange("已收起") }
+            ToneChip("Tất cả", filter == "Tất cả", neutral = true, small = true, count = allItems.size) { onFilterChange("Tất cả") }
+            ToneChip("Hiện trang chủ", filter == "Hiện trang chủ", small = true, count = visibleItems.size) { onFilterChange("Hiện trang chủ") }
+            if (hiddenItems.isNotEmpty() || filter == "Đã ẩn") {
+                ToneChip("Đã ẩn", filter == "Đã ẩn", small = true, count = hiddenItems.size) { onFilterChange("Đã ẩn") }
             }
         }
         if (activeBuckets.isNotEmpty() && !autoExpand) {
@@ -419,7 +419,7 @@ private fun ChannelWorkbenchBody(
                     }
                     .padding(horizontal = 9.dp, vertical = 5.dp),
             ) {
-                Text(if (anyCollapsed) "全展开" else "全收起", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (anyCollapsed) "Mở tất cả" else "Thu tất cả", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -431,8 +431,8 @@ private fun ChannelWorkbenchBody(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(Icons.Outlined.FilterAltOff, null, tint = c.tertiary, modifier = Modifier.size(24.dp))
-            Text("没有匹配的频道或片源", color = c.secondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            PillButton("重置筛选", small = true, height = 32.dp, onClick = onResetFilter)
+            Text("Không có kênh hoặc nguồn phù hợp", color = c.secondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            PillButton("Đặt lại bộ lọc", small = true, height = 32.dp, onClick = onResetFilter)
         }
     } else {
         // Folder quick grouping strip inside ChannelWorkbench
@@ -442,30 +442,30 @@ private fun ChannelWorkbenchBody(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Folder, null, tint = c.accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("顶栏文件夹分组", color = c.text, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("Nhóm thư mục thanh trên", color = c.text, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Box(
                     Modifier.clip(CircleShape).background(c.card).border(0.8.dp, c.cardBorder, CircleShape)
                         .clickable {
                             val shorts = allItems.filter { homeBucketOf(it) == HomeChannelBucket.SHORTDRAMA }.map { it.key }
                             val videos = allItems.filter { homeBucketOf(it) == HomeChannelBucket.VIDEO }.map { it.key }
                             val cms = allItems.filter { homeBucketOf(it) == HomeChannelBucket.CMS }.map { it.key }
-                            if (shorts.size >= 2) settings.createFolder("短剧", "bolt", shorts)
-                            if (videos.size >= 2) settings.createFolder("影视", "film", videos)
-                            if (cms.size >= 2) settings.createFolder("采集站", "server", cms)
+                            if (shorts.size >= 2) settings.createFolder("Phim ngắn", "bolt", shorts)
+                            if (videos.size >= 2) settings.createFolder("Phim ảnh", "film", videos)
+                            if (cms.size >= 2) settings.createFolder("Nguồn CMS", "server", cms)
                         }
                         .padding(horizontal = 9.dp, vertical = 4.dp),
                 ) {
-                    Text("按类型一键建组", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Tạo nhóm tự động", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.width(6.dp))
                 Box(
                     Modifier.clip(CircleShape).background(c.accent).clickable { wbCreating = true }.padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
-                    Text("+ 新建组", color = c.onAccent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    Text("+ Tạo nhóm", color = c.onAccent, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
             if (settings.homeFolders.isEmpty()) {
-                Text("长按首页顶栏任意标签即可加入文件夹、修改短别名或停用片源。", color = c.tertiary, fontSize = 12.sp)
+                Text("Nhấn giữ bất kỳ thẻ nào trên thanh trang chủ để thêm vào thư mục, đổi tên hoặc tắt nguồn.", color = c.tertiary, fontSize = 12.sp)
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     items(settings.homeFolders, key = { it.id }) { f ->
@@ -545,7 +545,7 @@ private fun ChannelWorkbenchBody(
                     if (hideableKeys.isNotEmpty()) {
                         val targetHide = shownCount > 0
                         Text(
-                            if (targetHide) "全收起" else "全放回",
+                            if (targetHide) "Ẩn hết" else "Hiện hết",
                             color = if (targetHide) c.secondary else tint,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -588,14 +588,14 @@ private fun ChannelWorkbenchBody(
                                 )
                                 if (isCurrent) {
                                     Text(
-                                        "当前",
+                                        "Đang chọn",
                                         color = c.accent,
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.clip(CircleShape).background(c.accentSoft).padding(horizontal = 6.dp, vertical = 2.dp),
                                     )
                                 } else if (isHidden) {
-                                    DSTag("已收起")
+                                    DSTag("Đã ẩn")
                                 }
                             }
                             if (!isHidden && item.key != firstVisibleKey && visibleItems.size > 1) {
@@ -604,12 +604,12 @@ private fun ChannelWorkbenchBody(
                                         .clickable { onPinToTop(item.key) },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Rounded.VerticalAlignTop, "置顶 ${item.label}", tint = c.secondary, modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Rounded.VerticalAlignTop, "Ghim ${item.label}", tint = c.secondary, modifier = Modifier.size(15.dp))
                                 }
                                 Spacer(Modifier.width(6.dp))
                             }
                             if (item.canHideFromHome) {
-                                GlassSwitch(!isHidden, { show -> settings.setHomeHidden(item.key, !show) }, label = "首页显示 ${item.label}")
+                                GlassSwitch(!isHidden, { show -> settings.setHomeHidden(item.key, !show) }, label = "Hiện trang chủ ${item.label}")
                             }
                         }
                     }
@@ -619,18 +619,18 @@ private fun ChannelWorkbenchBody(
     }
 
     // Built-in multi-sub quick jump sections
-    if (q.isEmpty() && (filter == "全部" || filter == "首页显示")) {
+    if (q.isEmpty() && (filter == "Tất cả" || filter == "Hiện trang chủ")) {
         visibleItems.forEach { page ->
             val p = page.target as? HomeSource ?: return@forEach
             val subs: List<String> = when (p) {
-                HomeSource.huangguo -> listOf("视频站", "App 源")
-                HomeSource.ai -> p.subs().map { it.subLabel } + if (IdjApp.instance.cms.adultUnlocked) listOf("黄果 AI 站") else emptyList()
+                HomeSource.huangguo -> listOf("Trang web", "Nguồn App")
+                HomeSource.ai -> p.subs().map { it.subLabel } + if (IdjApp.instance.cms.adultUnlocked) listOf("Hoàng Quả AI") else emptyList()
                 HomeSource.hongguo -> p.subs().map { it.subLabel }
                 else -> emptyList()
             }
             if (subs.size <= 1) return@forEach
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${page.label} · 板块", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                Text("${page.label} · Mục", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
                 subs.chunked(3).forEach { row ->
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { t ->
@@ -666,7 +666,7 @@ private fun ChannelWorkbenchBody(
                 Icon(Icons.Outlined.Tune, null, tint = c.secondary, modifier = Modifier.size(15.dp))
             }
             Spacer(Modifier.width(9.dp))
-            Text("功能频道与导航开关", color = c.text, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+            Text("Kênh tính năng & Thanh điều hướng", color = c.text, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(7.dp))
             Text(
                 "$enabledFeatureCount/6",
@@ -681,14 +681,14 @@ private fun ChannelWorkbenchBody(
             Hairline(Modifier.padding(start = 12.dp))
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SheetTile("频道", settings.showChannelsTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowChannelsTab(!settings.showChannelsTab) }
-                    SheetTile("漫画", settings.showMangaTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowMangaTab(!settings.showMangaTab) }
-                    SheetTile("底部小说", settings.showNovelTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowNovelTab(!settings.showNovelTab) }
+                    SheetTile("Kênh", settings.showChannelsTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowChannelsTab(!settings.showChannelsTab) }
+                    SheetTile("Truyện tranh", settings.showMangaTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowMangaTab(!settings.showMangaTab) }
+                    SheetTile("Mục Truyện", settings.showNovelTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowNovelTab(!settings.showNovelTab) }
                 }
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SheetTile("底部音乐", settings.showMusicTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowMusicTab(!settings.showMusicTab) }
-                    SheetTile("底部 TVBox", settings.showTVBoxTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowTVBoxTab(!settings.showTVBoxTab) }
-                    SheetTile("苹果 CMS", settings.enableCMS, Modifier.weight(1f).fillMaxHeight()) { settings.updateEnableCMS(!settings.enableCMS) }
+                    SheetTile("Mục Nhạc", settings.showMusicTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowMusicTab(!settings.showMusicTab) }
+                    SheetTile("Mục TVBox", settings.showTVBoxTab, Modifier.weight(1f).fillMaxHeight()) { settings.updateShowTVBoxTab(!settings.showTVBoxTab) }
+                    SheetTile("Nguồn CMS", settings.enableCMS, Modifier.weight(1f).fillMaxHeight()) { settings.updateEnableCMS(!settings.enableCMS) }
                 }
             }
         }
@@ -710,15 +710,15 @@ private fun ChannelOrderBody(
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (importedItems.isNotEmpty()) {
                 val allImportedHidden = importedItems.all { settings.isHiddenOnHome(it.key) }
-                SheetTile(if (allImportedHidden) "展开导入源" else "仅保留内置", !allImportedHidden, Modifier.weight(1f).fillMaxHeight()) {
+                SheetTile(if (allImportedHidden) "Hiện nguồn nhập" else "Chỉ giữ mặc định", !allImportedHidden, Modifier.weight(1f).fillMaxHeight()) {
                     settings.setHomeHiddenBatch(importedItems.map { it.key }, !allImportedHidden)
                 }
             }
             if (hiddenItems.isNotEmpty()) {
-                SheetTile("全部放回", false, Modifier.weight(1f).fillMaxHeight()) { settings.clearHomeHidden() }
+                SheetTile("Hiện lại tất cả", false, Modifier.weight(1f).fillMaxHeight()) { settings.clearHomeHidden() }
             }
             if (settings.homeOrder.isNotEmpty()) {
-                SheetTile("默认顺序", false, Modifier.weight(1f).fillMaxHeight()) { settings.resetHomeOrder() }
+                SheetTile("Thứ tự gốc", false, Modifier.weight(1f).fillMaxHeight()) { settings.resetHomeOrder() }
             }
         }
     }
@@ -759,8 +759,8 @@ private fun ChannelOrderBody(
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("首页顶栏顺序（${filteredVisible.size}）", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text("拖动右侧 ≡ 或长按整行排序", color = c.tertiary, fontSize = 11.5.sp)
+                Text("Thứ tự thanh trang chủ (${filteredVisible.size})", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Kéo ≡ bên phải hoặc nhấn giữ để xếp", color = c.tertiary, fontSize = 11.5.sp)
             }
             Column(Modifier.fillMaxWidth().dsCard(16.dp)) {
                 filteredVisible.forEachIndexed { idx, item ->
@@ -815,10 +815,10 @@ private fun ChannelOrderBody(
                                 if (item.canHideFromHome) {
                                     Box(
                                         Modifier.size(34.dp).clip(CircleShape)
-                                            .pressClick(0.92f, label = "从首页收起 ${item.label}") { settings.setHomeHidden(item.key, true) },
+                                            .pressClick(0.92f, label = "Ẩn khỏi trang chủ ${item.label}") { settings.setHomeHidden(item.key, true) },
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Icon(Icons.Rounded.VisibilityOff, "从首页收起 ${item.label}", tint = c.secondary, modifier = Modifier.size(17.dp))
+                                        Icon(Icons.Rounded.VisibilityOff, "Ẩn khỏi trang chủ ${item.label}", tint = c.secondary, modifier = Modifier.size(17.dp))
                                     }
                                 }
                                 Box(
@@ -832,7 +832,7 @@ private fun ChannelOrderBody(
                                     },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Rounded.DragHandle, "拖动排序 ${item.label}", tint = if (isDragging) c.accent else c.tertiary, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.DragHandle, "Kéo sắp xếp ${item.label}", tint = if (isDragging) c.accent else c.tertiary, modifier = Modifier.size(20.dp))
                                 }
                             }
                             if (!isDragging && idx < filteredVisible.lastIndex) {
@@ -844,7 +844,7 @@ private fun ChannelOrderBody(
             }
         }
     } else {
-        Text("当前筛选下没有首页显示的频道", color = c.tertiary, fontSize = 13.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp))
+        Text("Không có kênh nào hiển thị theo bộ lọc", color = c.tertiary, fontSize = 13.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp))
     }
 
     if (hiddenItems.isNotEmpty()) {
@@ -854,7 +854,7 @@ private fun ChannelOrderBody(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(Icons.Rounded.VisibilityOff, null, tint = c.secondary, modifier = Modifier.size(15.dp))
-            Text("另有 ${hiddenItems.size} 个已收起（搜索仍可用），去工作台按分类管理", color = c.secondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text("Còn ${hiddenItems.size} mục đã ẩn (vẫn tìm được), quản lý theo nhóm", color = c.secondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.tertiary, modifier = Modifier.size(18.dp))
         }
     }
@@ -940,17 +940,17 @@ internal fun ChannelBar(
                             onDismissRequest = { menuToken = null },
                         ) {
                             DropdownMenuItem(
-                                text = { Text("置顶到最前") },
+                                text = { Text("Ghim lên đầu") },
                                 leadingIcon = { Icon(Icons.Outlined.PushPin, null, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     menuToken = null
                                     settings.pinTopBarToken(entry.token, visibleTokens)
-                                    onToast("已置顶「${entry.page.label}」")
+                                    onToast("Đã ghim «${entry.page.label}»")
                                 },
                             )
                             if (entry.page.canHideFromHome) {
                                 DropdownMenuItem(
-                                    text = { Text(if (subFolderExpanded) "加入文件夹 ▾" else "加入文件夹 ▸") },
+                                    text = { Text(if (subFolderExpanded) "Thêm vào thư mục ▾" else "Thêm vào thư mục ▸") },
                                     leadingIcon = { Icon(Icons.Outlined.Folder, null, tint = c.accent, modifier = Modifier.size(18.dp)) },
                                     onClick = { subFolderExpanded = !subFolderExpanded },
                                 )
@@ -961,12 +961,12 @@ internal fun ChannelBar(
                                             onClick = {
                                                 menuToken = null
                                                 settings.moveSourceToFolder(entry.page.key, f.id)
-                                                onToast("已移入「${f.name}」")
+                                                onToast("Đã chuyển vào «${f.name}»")
                                             },
                                         )
                                     }
                                     DropdownMenuItem(
-                                        text = { Text("   + 新建文件夹并移入…", color = c.accent, fontWeight = FontWeight.SemiBold) },
+                                        text = { Text("   + Tạo thư mục mới & chuyển vào…", color = c.accent, fontWeight = FontWeight.SemiBold) },
                                         onClick = {
                                             menuToken = null
                                             onNewFolderWithSource(entry.page.key)
@@ -974,62 +974,62 @@ internal fun ChannelBar(
                                     )
                                 }
                                 DropdownMenuItem(
-                                    text = { Text("修改显示别名") },
+                                    text = { Text("Đổi tên hiển thị") },
                                     leadingIcon = { Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp)) },
                                     onClick = { menuToken = null; onRenameSource(entry.page) },
                                 )
                                 if (entries.size > 1) {
                                     DropdownMenuItem(
-                                        text = { Text("仅从顶栏收起") },
+                                        text = { Text("Ẩn khỏi thanh trên") },
                                         leadingIcon = { Icon(Icons.Rounded.VisibilityOff, null, modifier = Modifier.size(18.dp)) },
                                         onClick = {
                                             menuToken = null
                                             settings.setHomeHidden(entry.page.key, true)
-                                            onToast("已从顶栏收起「${entry.page.label}」（搜索仍可用）")
+                                            onToast("Đã ẩn «${entry.page.label}» (vẫn tìm được)")
                                         },
                                     )
                                 }
                                 HorizontalDivider()
                                 when (entry.page.target) {
                                     HomeSource.channels -> DropdownMenuItem(
-                                        text = { Text("关闭「频道」入口", color = c.danger) },
+                                        text = { Text("Tắt mục «Kênh»", color = c.danger) },
                                         leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                        onClick = { menuToken = null; settings.updateShowChannelsTab(false); onToast("已关闭「频道」入口") },
+                                        onClick = { menuToken = null; settings.updateShowChannelsTab(false); onToast("Đã tắt mục «Kênh»") },
                                     )
                                     HomeSource.manga -> DropdownMenuItem(
-                                        text = { Text("关闭「漫画」入口", color = c.danger) },
+                                        text = { Text("Tắt mục «Truyện tranh»", color = c.danger) },
                                         leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                        onClick = { menuToken = null; settings.updateShowMangaTab(false); onToast("已关闭「漫画」入口") },
+                                        onClick = { menuToken = null; settings.updateShowMangaTab(false); onToast("Đã tắt mục «Truyện tranh»") },
                                     )
                                     HomeSource.novel -> DropdownMenuItem(
-                                        text = { Text("关闭「小说」入口", color = c.danger) },
+                                        text = { Text("Tắt mục «Tiểu thuyết»", color = c.danger) },
                                         leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                        onClick = { menuToken = null; settings.updateShowNovelTab(false); onToast("已关闭「小说」入口") },
+                                        onClick = { menuToken = null; settings.updateShowNovelTab(false); onToast("Đã tắt mục «Tiểu thuyết»") },
                                     )
                                     is PluginStore.Installed -> {
                                         val pl = entry.page.target
                                         DropdownMenuItem(
-                                            text = { Text("停用该插件", color = c.danger) },
+                                            text = { Text("Tắt plugin này", color = c.danger) },
                                             leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                            onClick = { menuToken = null; app.plugins.setEnabled(pl.id, false); onToast("已停用「${entry.page.label}」") },
+                                            onClick = { menuToken = null; app.plugins.setEnabled(pl.id, false); onToast("Đã tắt «${entry.page.label}»") },
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("彻底卸载插件", color = c.danger) },
+                                            text = { Text("Gỡ cài đặt plugin", color = c.danger) },
                                             leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                            onClick = { menuToken = null; app.plugins.remove(pl.id); onToast("已卸载「${pl.name}」") },
+                                            onClick = { menuToken = null; app.plugins.remove(pl.id); onToast("Đã gỡ «${pl.name}»") },
                                         )
                                     }
                                     is CMSSite -> {
                                         val site = entry.page.target
                                         DropdownMenuItem(
-                                            text = { Text("停用采集站", color = c.danger) },
+                                            text = { Text("Tắt nguồn CMS", color = c.danger) },
                                             leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                            onClick = { menuToken = null; app.cms.setEnabled(site.key, false); onToast("已停用「${entry.page.label}」") },
+                                            onClick = { menuToken = null; app.cms.setEnabled(site.key, false); onToast("Đã tắt «${entry.page.label}»") },
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("删除采集站", color = c.danger) },
+                                            text = { Text("Xóa nguồn CMS", color = c.danger) },
                                             leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
-                                            onClick = { menuToken = null; app.cms.remove(site.key); onToast("已删除「${site.name}」") },
+                                            onClick = { menuToken = null; app.cms.remove(site.key); onToast("Đã xóa «${site.name}»") },
                                         )
                                     }
                                 }
@@ -1043,7 +1043,7 @@ internal fun ChannelBar(
                             label = entry.folder.name,
                             on = on,
                             leadingIcon = folderIconVector(entry.folder.icon, lockedNow),
-                            badgeText = if (lockedNow) "锁" else "${entry.members.size}",
+                            badgeText = if (lockedNow) "Khóa" else "${entry.members.size}",
                             onClick = { onSelectFolder(entry.folder, entry.members) },
                             onLongClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -1055,33 +1055,33 @@ internal fun ChannelBar(
                             onDismissRequest = { menuToken = null },
                         ) {
                             DropdownMenuItem(
-                                text = { Text("编辑文件夹") },
+                                text = { Text("Sửa thư mục") },
                                 leadingIcon = { Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(18.dp)) },
                                 onClick = { menuToken = null; onEditFolder(entry.folder) },
                             )
                             DropdownMenuItem(
-                                text = { Text("添加 / 移出片源") },
+                                text = { Text("Thêm / Bớt nguồn phim") },
                                 leadingIcon = { Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp)) },
                                 onClick = { menuToken = null; onEditFolder(entry.folder) },
                             )
                             DropdownMenuItem(
-                                text = { Text("仅搜此文件夹") },
+                                text = { Text("Chỉ tìm trong thư mục này") },
                                 leadingIcon = { Icon(Icons.Filled.Search, null, tint = c.accent, modifier = Modifier.size(18.dp)) },
                                 onClick = { menuToken = null; onSearchFolder(entry.folder.id) },
                             )
                             DropdownMenuItem(
-                                text = { Text("整组停用片源") },
+                                text = { Text("Tắt toàn bộ nguồn nhóm") },
                                 leadingIcon = { Icon(Icons.Outlined.PauseCircle, null, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     menuToken = null
                                     val pIds = entry.members.mapNotNull { (it.target as? PluginStore.Installed)?.id }
                                     if (pIds.isNotEmpty()) app.plugins.setEnabledBatch(pIds.toSet(), false)
                                     entry.members.mapNotNull { (it.target as? CMSSite)?.key }.forEach { app.cms.setEnabled(it, false) }
-                                    onToast("已整组停用「${entry.folder.name}」片源")
+                                    onToast("Đã tắt nhóm nguồn «${entry.folder.name}»")
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text(if (entry.folder.locked) "关闭隐私锁" else "开启隐私锁") },
+                                text = { Text(if (entry.folder.locked) "Tắt khóa riêng tư" else "Bật khóa riêng tư") },
                                 leadingIcon = { Icon(if (entry.folder.locked) Icons.Outlined.LockOpen else Icons.Outlined.Lock, null, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     menuToken = null
@@ -1089,22 +1089,22 @@ internal fun ChannelBar(
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("置顶此文件夹") },
+                                text = { Text("Ghim thư mục này") },
                                 leadingIcon = { Icon(Icons.Outlined.PushPin, null, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     menuToken = null
                                     settings.pinTopBarToken(entry.token, visibleTokens)
-                                    onToast("已置顶「${entry.folder.name}」")
+                                    onToast("Đã ghim «${entry.folder.name}»")
                                 },
                             )
                             HorizontalDivider()
                             DropdownMenuItem(
-                                text = { Text("解散文件夹", color = c.danger) },
+                                text = { Text("Giải tán thư mục", color = c.danger) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = c.danger, modifier = Modifier.size(18.dp)) },
                                 onClick = {
                                     menuToken = null
                                     settings.dissolveFolder(entry.folder.id)
-                                    onToast("已解散「${entry.folder.name}」，片源已放回顶栏")
+                                    onToast("Đã giải tán «${entry.folder.name}», nguồn đã trở lại thanh trên")
                                 },
                             )
                         }
@@ -1159,26 +1159,26 @@ internal fun FolderMemberStrip(
                 }
                 DropdownMenu(expanded = memberMenuKey == m.key, onDismissRequest = { memberMenuKey = null }) {
                     DropdownMenuItem(
-                        text = { Text("移出文件夹到顶栏") },
+                        text = { Text("Đưa ra thanh trên") },
                         onClick = {
                             memberMenuKey = null
                             settings.removeSourceFromFolder(m.key)
-                            onToast("已将「${m.label}」移出「${folder.name}」")
+                            onToast("Đã chuyển «${m.label}» khỏi «${folder.name}»")
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("修改显示别名") },
+                        text = { Text("Đổi tên hiển thị") },
                         onClick = { memberMenuKey = null; onRenameSource(m) },
                     )
                     (m.target as? PluginStore.Installed)?.let { pl ->
                         DropdownMenuItem(
-                            text = { Text("停用该插件", color = c.danger) },
+                            text = { Text("Tắt plugin này", color = c.danger) },
                             onClick = { memberMenuKey = null; app.plugins.setEnabled(pl.id, false) },
                         )
                     }
                     (m.target as? CMSSite)?.let { site ->
                         DropdownMenuItem(
-                            text = { Text("停用采集站", color = c.danger) },
+                            text = { Text("Tắt nguồn CMS", color = c.danger) },
                             onClick = { memberMenuKey = null; app.cms.setEnabled(site.key, false) },
                         )
                     }
@@ -1190,7 +1190,7 @@ internal fun FolderMemberStrip(
                 Modifier.clip(CircleShape).background(c.card).border(0.8.dp, c.cardBorder, CircleShape)
                     .clickable(onClick = onManageFolder).padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
-                Text("+ 管理", color = c.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("+ Quản lý", color = c.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1222,13 +1222,13 @@ internal fun HomeFolderEditorDialog(
         if (q.isEmpty()) candidates else candidates.filter { it.label.contains(q, true) || it.rawLabel.contains(q, true) }
     }
 
-    GlassDialog(onDismiss, title = if (initialFolder == null) "新建文件夹" else "编辑文件夹") {
-        Text(if (initialFolder == null) "新建顶栏文件夹" else "编辑文件夹 · ${initialFolder.name}", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    GlassDialog(onDismiss, title = if (initialFolder == null) "Tạo thư mục" else "Sửa thư mục") {
+        Text(if (initialFolder == null) "Tạo thư mục thanh trên" else "Sửa thư mục · ${initialFolder.name}", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
-        GlassTextField(name, { name = it }, placeholder = "文件夹名称（如：短剧、影视、私密）")
+        GlassTextField(name, { name = it }, placeholder = "Tên thư mục (vd: Phim ngắn, Phim bộ, Riêng tư)")
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("folder" to "默认", "bolt" to "短剧", "film" to "影视", "server" to "采集").forEach { (ic, lb) ->
+            listOf("folder" to "Mặc định", "bolt" to "Ngắn", "film" to "Phim", "server" to "CMS").forEach { (ic, lb) ->
                 val on = icon == ic
                 Box(
                     Modifier.clip(CircleShape).background(if (on) c.accent else c.card)
@@ -1244,12 +1244,12 @@ internal fun HomeFolderEditorDialog(
                     .border(0.8.dp, if (locked) c.accent else c.cardBorder, CircleShape)
                     .clickable { locked = !locked }.padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
-                Text(if (locked) "隐私锁: 开" else "隐私锁: 关", color = if (locked) c.accent else c.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (locked) "Khóa: Bật" else "Khóa: Tắt", color = if (locked) c.accent else c.secondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         if (candidates.size > 6) {
             Spacer(Modifier.height(8.dp))
-            GlassTextField(filterQ, { filterQ = it }, placeholder = "搜索片源…")
+            GlassTextField(filterQ, { filterQ = it }, placeholder = "Tìm nguồn…")
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.heightIn(max = 220.dp).fillMaxWidth()) {
@@ -1269,15 +1269,15 @@ internal fun HomeFolderEditorDialog(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             if (initialFolder != null && onDissolve != null) {
-                GlassButton("解散", Modifier.weight(0.8f), ButtonTone.Glass) { onDissolve() }
+                GlassButton("Giải tán", Modifier.weight(0.8f), ButtonTone.Glass) { onDissolve() }
             } else {
-                GlassButton("取消", Modifier.weight(0.8f), ButtonTone.Glass) { onDismiss() }
+                GlassButton("Hủy", Modifier.weight(0.8f), ButtonTone.Glass) { onDismiss() }
             }
-            GlassButton("保存 (${selectedKeys.size})", Modifier.weight(1.2f), ButtonTone.Tinted, enabled = selectedKeys.isNotEmpty()) {
+            GlassButton("Lưu (${selectedKeys.size})", Modifier.weight(1.2f), ButtonTone.Tinted, enabled = selectedKeys.isNotEmpty()) {
                 onSave(
                     app.iduanju.data.HomeFolder(
                         id = initialFolder?.id ?: "new",
-                        name = name.ifBlank { "精选分组" },
+                        name = name.ifBlank { "Nhóm tuyển chọn" },
                         icon = icon,
                         sourceKeys = selectedKeys.toList(),
                         lastActiveKey = initialFolder?.lastActiveKey ?: selectedKeys.firstOrNull(),

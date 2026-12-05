@@ -140,17 +140,17 @@ internal fun SubscriptionDetailContent(
             Column(Modifier.fillMaxWidth().dsCard(18.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(sub.url, color = c.secondary, fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 sub.error?.takeIf { it.isNotBlank() }?.let { errText ->
-                    Text("同步失败：$errText", color = c.danger, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Đồng bộ thất bại: $errText", color = c.danger, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MiniBadge("${subVisiblePlugins.size} 插件", c.accent, c.accentSoft)
-                    MiniBadge("已装 $subInstalledCount", c.ok, c.okSoft)
-                    if (subUpdatableCount > 0) MiniBadge("可更新 $subUpdatableCount", c.accentWarm, c.warmSoft)
-                    if (subVisibleCms.isNotEmpty()) MiniBadge("${subVisibleCms.size} 采集站", c.secondary, c.glass)
+                    MiniBadge("${subVisiblePlugins.size} plugin", c.accent, c.accentSoft)
+                    MiniBadge("Đã cài $subInstalledCount", c.ok, c.okSoft)
+                    if (subUpdatableCount > 0) MiniBadge("Có bản mới $subUpdatableCount", c.accentWarm, c.warmSoft)
+                    if (subVisibleCms.isNotEmpty()) MiniBadge("${subVisibleCms.size} CMS", c.secondary, c.glass)
                 }
                 if (actionableFiltered.isNotEmpty()) {
                     PillButton(
-                        title = "安装 / 更新当前筛选（${actionableFiltered.size}）",
+                        title = "Cài / Cập nhật mục đang lọc (${actionableFiltered.size})",
                         modifier = Modifier.fillMaxWidth(),
                         icon = Icons.Outlined.Download,
                         small = true,
@@ -163,7 +163,7 @@ internal fun SubscriptionDetailContent(
                                 runCatching { store.interpret(e.manifest, "订阅：" + sub.url) }
                                     .onSuccess { ok++ }.onFailure { failed++ }
                             }
-                            "已完成 $ok 个插件安装/更新" + if (failed > 0) "，失败 $failed 个" else ""
+                            "Đã cài/cập nhật $ok plugin" + if (failed > 0) ", lỗi $failed" else ""
                         }
                     }
                 }
@@ -172,10 +172,10 @@ internal fun SubscriptionDetailContent(
 
         item("sub_search_filters") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassSearchField(search, onSearchChange, placeholder = "在订阅内搜索插件名、ID 或简介", minHeight = 40.dp)
+                GlassSearchField(search, onSearchChange, placeholder = "Tìm tên, ID hoặc mô tả plugin", minHeight = 40.dp)
                 if (subTypes.size > 1) {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        WorkbenchChip("全部分类", selectedType == "all") { onTypeChange("all") }
+                        WorkbenchChip("Tất cả nhóm", selectedType == "all") { onTypeChange("all") }
                         subTypes.forEach { tk ->
                             val st = bucketStyle(c, tk)
                             WorkbenchChip(st.label, selectedType == tk, tint = st.tint) { onTypeChange(tk) }
@@ -183,10 +183,10 @@ internal fun SubscriptionDetailContent(
                     }
                 }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WorkbenchChip("全部 ${subVisiblePlugins.size}", selectedState == "all") { onStateChange("all") }
-                    WorkbenchChip("未安装 ${subVisiblePlugins.size - subInstalledCount}", selectedState == "missing") { onStateChange("missing") }
-                    if (subUpdatableCount > 0) WorkbenchChip("可更新 $subUpdatableCount", selectedState == "updatable", tint = c.accentWarm) { onStateChange("updatable") }
-                    WorkbenchChip("已安装 $subInstalledCount", selectedState == "installed", tint = c.ok) { onStateChange("installed") }
+                    WorkbenchChip("Tất cả ${subVisiblePlugins.size}", selectedState == "all") { onStateChange("all") }
+                    WorkbenchChip("Chưa cài ${subVisiblePlugins.size - subInstalledCount}", selectedState == "missing") { onStateChange("missing") }
+                    if (subUpdatableCount > 0) WorkbenchChip("Có bản mới $subUpdatableCount", selectedState == "updatable", tint = c.accentWarm) { onStateChange("updatable") }
+                    WorkbenchChip("Đã cài $subInstalledCount", selectedState == "installed", tint = c.ok) { onStateChange("installed") }
                 }
             }
         }
@@ -197,9 +197,9 @@ internal fun SubscriptionDetailContent(
             item("sub_empty") {
                 EmptyWorkbenchCard(
                     icon = Icons.Outlined.FilterAltOff,
-                    title = "当前筛选下没有插件",
-                    sub = "可切换分类或清空搜索词查看更多插件。",
-                    actionLabel = "重置筛选",
+                    title = "Không có plugin phù hợp",
+                    sub = "Thử đổi danh mục hoặc xóa từ khóa tìm kiếm.",
+                    actionLabel = "Đặt lại bộ lọc",
                 ) { onSearchChange(""); onTypeChange("all"); onStateChange("all") }
             }
         } else {
@@ -214,7 +214,7 @@ internal fun SubscriptionDetailContent(
                 }
                 val subLine = listOfNotNull(
                     verLine,
-                    if (dupCount > 1) "同时存在于 $dupCount 个订阅" else null,
+                    if (dupCount > 1) "Có trong $dupCount đăng ký" else null,
                     e.description?.takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 Box(Modifier.fillMaxWidth().dsCard(15.dp)) {
@@ -223,9 +223,9 @@ internal fun SubscriptionDetailContent(
                         tags = listOfNotNull(
                             e.type?.takeIf { it.isNotBlank() }?.let(::typeLabel),
                             if (e.adult == true) "18+" else null,
-                            if (newer) "可更新" else null,
+                            if (newer) "Có bản mới" else null,
                         ),
-                        action = when { inst == null -> "安装"; newer -> "更新"; else -> null },
+                        action = when { inst == null -> "Cài đặt"; newer -> "Cập nhật"; else -> null },
                         sub = subLine,
                         padded = true,
                     ) {
@@ -237,7 +237,7 @@ internal fun SubscriptionDetailContent(
 
         if (subVisibleCms.isNotEmpty()) {
             item("sub_cms_hdr") {
-                Text("附带采集站（${subVisibleCms.size}）", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                Text("Nguồn CMS đi kèm (${subVisibleCms.size})", color = c.secondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             }
             val uniqueSubCms = subVisibleCms.distinctBy { it.api }
             items(uniqueSubCms, key = { "subc_${it.api}" }) { e ->
@@ -246,11 +246,11 @@ internal fun SubscriptionDetailContent(
                     EntryRow(
                         title = e.name,
                         tags = listOfNotNull("MacCMS", if (e.adult == true) "18+" else null),
-                        action = if (added) null else "添加",
+                        action = if (added) null else "Thêm",
                         sub = e.api,
                         padded = true,
                     ) {
-                        if (!busy) runTask { val st = cms.add(e.name, e.api, e.adult ?: false, "订阅：" + sub.url); "已添加采集站 ${st.name}" }
+                        if (!busy) runTask { val st = cms.add(e.name, e.api, e.adult ?: false, "订阅：" + sub.url); "Đã thêm nguồn CMS ${st.name}" }
                     }
                 }
             }
@@ -275,7 +275,7 @@ internal fun HealthOverviewRow(
     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         HealthStatCard(
             modifier = Modifier.weight(1f),
-            label = "已启用",
+            label = "Đã bật",
             value = "$enabledCount",
             suffix = "/$totalCount",
             dotColor = if (enabledCount > 0) c.ok else c.tertiary,
@@ -284,7 +284,7 @@ internal fun HealthOverviewRow(
         )
         HealthStatCard(
             modifier = Modifier.weight(1f),
-            label = "可更新",
+            label = "Có bản mới",
             value = "$updatableCount",
             suffix = "",
             dotColor = if (updatableCount > 0) c.accentWarm else c.ok,
@@ -294,7 +294,7 @@ internal fun HealthOverviewRow(
         )
         HealthStatCard(
             modifier = Modifier.weight(1f),
-            label = if (failedSubCount > 0) "订阅异常" else "订阅源",
+            label = if (failedSubCount > 0) "Đăng ký lỗi" else "Đăng ký",
             value = if (failedSubCount > 0) "$failedSubCount" else "$subCount",
             suffix = if (failedSubCount > 0) "/$subCount" else "",
             dotColor = if (failedSubCount > 0) c.danger else if (subCount > 0) c.accent else c.tertiary,
@@ -365,7 +365,7 @@ internal fun ModeSwitcherRow(
                     .padding(horizontal = 11.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (batchMode) "完成" else "批量", color = if (batchMode) c.accent else c.text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (batchMode) "Xong" else "Hàng loạt", color = if (batchMode) c.accent else c.text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -388,14 +388,14 @@ internal fun WorkbenchSearchBar(
 ) {
     val c = IdjThemeColors
     Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassSearchField(search, onSearchChange, placeholder = "搜索插件名、ID 或来源", minHeight = 40.dp)
+        GlassSearchField(search, onSearchChange, placeholder = "Tìm tên, ID hoặc nguồn plugin", minHeight = 40.dp)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                WorkbenchChip("全部 $totalCount", filter == "all") { onFilterChange("all") }
-                WorkbenchChip("已启用", filter == "enabled", tint = c.ok) { onFilterChange("enabled") }
-                if (disabledCount > 0) WorkbenchChip("已停用 $disabledCount", filter == "disabled") { onFilterChange("disabled") }
-                if (updatableCount > 0) WorkbenchChip("可更新 $updatableCount", filter == "updatable", tint = c.accentWarm) { onFilterChange("updatable") }
-                if (loginCount > 0) WorkbenchChip("需登录 $loginCount", filter == "login") { onFilterChange("login") }
+                WorkbenchChip("Tất cả $totalCount", filter == "all") { onFilterChange("all") }
+                WorkbenchChip("Đã bật", filter == "enabled", tint = c.ok) { onFilterChange("enabled") }
+                if (disabledCount > 0) WorkbenchChip("Đã tắt $disabledCount", filter == "disabled") { onFilterChange("disabled") }
+                if (updatableCount > 0) WorkbenchChip("Có bản mới $updatableCount", filter == "updatable", tint = c.accentWarm) { onFilterChange("updatable") }
+                if (loginCount > 0) WorkbenchChip("Cần đăng nhập $loginCount", filter == "login") { onFilterChange("login") }
                 if (adultCount > 0) WorkbenchChip("18+ $adultCount", filter == "adult", tint = c.danger) { onFilterChange("adult") }
             }
             if (showFoldToggle) {
@@ -403,7 +403,7 @@ internal fun WorkbenchSearchBar(
                     Modifier.clip(CircleShape).background(c.card).border(0.8.dp, c.cardBorder, CircleShape)
                         .clickable(onClick = onToggleFoldAll).padding(horizontal = 9.dp, vertical = 5.dp),
                 ) {
-                    Text(if (anyCollapsed) "全展开" else "全收起", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (anyCollapsed) "Mở tất cả" else "Thu tất cả", color = c.secondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -454,12 +454,12 @@ internal fun BucketHeaderRow(
         )
         if (updatesCount > 0) {
             Spacer(Modifier.width(6.dp))
-            MiniBadge("$updatesCount 更新", c.accentWarm, c.warmSoft)
+            MiniBadge("$updatesCount cập nhật", c.accentWarm, c.warmSoft)
         }
         Spacer(Modifier.weight(1f))
         if (batchMode) {
             Text(
-                if (allSelectedInBucket) "取消本组" else "全选本组",
+                if (allSelectedInBucket) "Bỏ nhóm" else "Chọn nhóm",
                 color = c.accent,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -467,7 +467,7 @@ internal fun BucketHeaderRow(
             )
         } else {
             Text(
-                if (allEnabled) "全停" else "全开",
+                if (allEnabled) "Tắt hết" else "Bật hết",
                 color = if (allEnabled) c.secondary else style.tint,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -506,10 +506,10 @@ internal fun SubscriptionSummaryCard(
             Text(sub.name.ifEmpty { sub.url }, color = c.text, fontSize = 15.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(errText ?: sub.url, color = if (errText != null) c.danger else c.secondary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                MiniBadge("$visibleCount 插件", c.secondary, c.glass)
-                if (installedCount > 0) MiniBadge("已装 $installedCount", c.ok, c.okSoft)
-                if (updatableCount > 0) MiniBadge("可更新 $updatableCount", c.accentWarm, c.warmSoft)
-                if (showCmsCount) MiniBadge("${sub.cms.size} 采集站", c.secondary, c.glass)
+                MiniBadge("$visibleCount plugin", c.secondary, c.glass)
+                if (installedCount > 0) MiniBadge("Đã cài $installedCount", c.ok, c.okSoft)
+                if (updatableCount > 0) MiniBadge("Có bản mới $updatableCount", c.accentWarm, c.warmSoft)
+                if (showCmsCount) MiniBadge("${sub.cms.size} CMS", c.secondary, c.glass)
             }
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.secondary, modifier = Modifier.size(20.dp))
@@ -534,14 +534,14 @@ internal fun FloatingBatchBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("已选 $count", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-            BatchPill(if (allSelected) "全不选" else "全选", c.text, c.glass) {
+            Text("Đã chọn $count", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+            BatchPill(if (allSelected) "Bỏ chọn" else "Chọn hết", c.text, c.glass) {
                 if (allSelected) selectedIds.removeAll(filteredIds.toSet())
                 else filteredIds.forEach { if (it !in selectedIds) selectedIds.add(it) }
             }
-            BatchPill("启用", if (count > 0) c.ok else c.tertiary, if (count > 0) c.okSoft else c.glass, enabled = count > 0) { onBatchEnable(true) }
-            BatchPill("停用", if (count > 0) c.text else c.tertiary, c.glass, enabled = count > 0) { onBatchEnable(false) }
-            BatchPill("卸载", if (count > 0) c.danger else c.tertiary, if (count > 0) c.dangerSoft else c.glass, enabled = count > 0, onClick = onRequestBatchDelete)
+            BatchPill("Bật", if (count > 0) c.ok else c.tertiary, if (count > 0) c.okSoft else c.glass, enabled = count > 0) { onBatchEnable(true) }
+            BatchPill("Tắt", if (count > 0) c.text else c.tertiary, c.glass, enabled = count > 0) { onBatchEnable(false) }
+            BatchPill("Gỡ", if (count > 0) c.danger else c.tertiary, if (count > 0) c.dangerSoft else c.glass, enabled = count > 0, onClick = onRequestBatchDelete)
         }
     }
 }
@@ -663,8 +663,8 @@ internal fun WorkbenchPluginRow(
                 Text(title, color = if (on) c.text else c.secondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 tags.forEach { t ->
                     when (t) {
-                        "可更新" -> MiniBadge(t, c.accentWarm, c.warmSoft)
-                        "已登录" -> MiniBadge(t, c.ok, c.okSoft)
+                        "Có bản mới" -> MiniBadge(t, c.accentWarm, c.warmSoft)
+                        "Đã đăng nhập" -> MiniBadge(t, c.ok, c.okSoft)
                         "18+" -> MiniBadge(t, c.danger, c.dangerSoft)
                         else -> Tag(t)
                     }
@@ -676,11 +676,11 @@ internal fun WorkbenchPluginRow(
             Spacer(Modifier.width(6.dp))
             GlassSwitch(on, onToggle, label = title)
             Box {
-                PlainIconButton(Icons.Rounded.MoreHoriz, "更多：$title", tint = c.secondary) { menu = true }
+                PlainIconButton(Icons.Rounded.MoreHoriz, "Thêm: $title", tint = c.secondary) { menu = true }
                 GlassMenu(menu, { menu = false }) {
                     extraActions.forEach { (label, action) -> GlassMenuItem(label) { menu = false; action() } }
                     GlassMenuDivider()
-                    GlassMenuItem("卸载", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove() }
+                    GlassMenuItem("Gỡ cài đặt", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove() }
                 }
             }
         } else {
@@ -715,10 +715,10 @@ internal fun SourceRow(
         Spacer(Modifier.width(8.dp))
         GlassSwitch(on, onToggle, label = title)
         Box {
-            PlainIconButton(Icons.Rounded.MoreHoriz, "更多：$title", tint = c.secondary) { menu = true }
+            PlainIconButton(Icons.Rounded.MoreHoriz, "Thêm: $title", tint = c.secondary) { menu = true }
             GlassMenu(menu, { menu = false }) {
                 extraActions.forEach { (label, action) -> GlassMenuItem(label) { menu = false; action() } }
-                GlassMenuItem("删除", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove() }
+                GlassMenuItem("Xóa", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove() }
             }
         }
     }
@@ -737,7 +737,7 @@ internal fun EntryRow(title: String, tags: List<String>, action: String?, sub: S
                 Text(title, color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 tags.forEach { t ->
                     when (t) {
-                        "可更新" -> MiniBadge(t, c.accentWarm, c.warmSoft)
+                        "Có bản mới" -> MiniBadge(t, c.accentWarm, c.warmSoft)
                         "18+" -> MiniBadge(t, c.danger, c.dangerSoft)
                         else -> Tag(t)
                     }
@@ -747,7 +747,7 @@ internal fun EntryRow(title: String, tags: List<String>, action: String?, sub: S
                 Text(it, color = c.secondary, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }
         }
-        if (action != null) TextAction(action, onClick = onAction) else Text("已安装", color = c.ok, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp))
+        if (action != null) TextAction(action, onClick = onAction) else Text("Đã cài", color = c.ok, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp))
     }
 }
 
@@ -773,9 +773,9 @@ internal fun PluginDomainsDialog(
         if (raw.isEmpty()) return
         if (store.addDomain(pluginId, raw)) {
             input = ""
-            onToast("已添加域名权限：$raw", null)
+            onToast("Đã thêm quyền tên miền: $raw", null)
         } else {
-            onToast(null, "域名格式不合法（支持 example.com 或 *.example.com，不支持纯 IP）")
+            onToast(null, "Tên miền không hợp lệ (hỗ trợ example.com hoặc *.example.com, không dùng IP)")
         }
     }
 
@@ -794,8 +794,8 @@ internal fun PluginDomainsDialog(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.fillMaxWidth()) {
-                Text("$pluginName · 域名权限", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("当插件站点更换域名或使用新图床时，可手动添加或由拦截弹窗自动加入。", color = c.secondary, fontSize = 12.sp, lineHeight = 17.sp)
+                Text("$pluginName · Quyền tên miền", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Khi nguồn đổi tên miền hoặc dùng máy chủ ảnh mới, có thể thêm thủ công hoặc qua hộp thoại cấp quyền.", color = c.secondary, fontSize = 12.sp, lineHeight = 17.sp)
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -803,13 +803,13 @@ internal fun PluginDomainsDialog(
                     GlassTextField(
                         input,
                         { input = it },
-                        placeholder = "example.com 或 *.example.com",
+                        placeholder = "example.com hoặc *.example.com",
                         keyboardOptions = UrlKeyboard,
                         keyboardActions = KeyboardActions(onDone = { submitNewDomain() }),
                     )
                 }
                 PillButton(
-                    title = "添加",
+                    title = "Thêm",
                     small = true,
                     enabled = input.trim().isNotEmpty(),
                 ) {
@@ -828,7 +828,7 @@ internal fun PluginDomainsDialog(
             ) {
                 if (extraDomains.isNotEmpty()) {
                     item("hdr_extra") {
-                        Text("已手动/弹窗授权（${extraDomains.size}）", color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Đã cấp quyền thêm (${extraDomains.size})", color = c.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     items(extraDomains, key = { "extra_$it" }) { dom ->
                         Row(
@@ -836,16 +836,16 @@ internal fun PluginDomainsDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(dom, color = c.text, fontSize = 13.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                            app.iduanju.ui.components.GlassTextButton("移除", color = c.danger, fontSize = 12.5.sp) {
+                            app.iduanju.ui.components.GlassTextButton("Gỡ", color = c.danger, fontSize = 12.5.sp) {
                                 store.removeDomain(pluginId, dom)
-                                onToast("已移除域名权限：$dom", null)
+                                onToast("Đã gỡ quyền tên miền: $dom", null)
                             }
                         }
                     }
                 }
                 item("hdr_builtin") {
                     Text(
-                        "清单声明域名（${builtinDomains.size}）",
+                        "Tên miền trong manifest (${builtinDomains.size})",
                         color = c.secondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -854,7 +854,7 @@ internal fun PluginDomainsDialog(
                 }
                 if (builtinDomains.isEmpty()) {
                     item("empty_builtin") {
-                        Text("清单未声明固定域名", color = c.tertiary, fontSize = 12.sp)
+                        Text("Manifest không khai báo tên miền cố định", color = c.tertiary, fontSize = 12.sp)
                     }
                 } else {
                     items(builtinDomains, key = { "builtin_$it" }) { dom ->
@@ -864,7 +864,7 @@ internal fun PluginDomainsDialog(
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextAction("关闭", onClick = onDismiss)
+                TextAction("Đóng", onClick = onDismiss)
             }
         }
     }
@@ -897,25 +897,25 @@ internal fun PluginLogDialog(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("$pluginName 运行日志", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("共 ${lines.size} 条记录", color = c.secondary, fontSize = 12.sp)
+                    Text("Nhật ký $pluginName", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${lines.size} dòng nhật ký", color = c.secondary, fontSize = 12.sp)
                 }
-                TextAction("刷新") { lines = store.logLines(pluginId) }
+                TextAction("Làm mới") { lines = store.logLines(pluginId) }
                 if (lines.isNotEmpty()) {
-                    TextAction("复制") {
+                    TextAction("Sao chép") {
                         clip.setText(androidx.compose.ui.text.AnnotatedString(lines.joinToString("\n")))
-                        onToast("已复制运行日志")
+                        onToast("Đã sao chép nhật ký")
                     }
-                    app.iduanju.ui.components.GlassTextButton("清空", color = c.danger, fontSize = 13.sp) {
+                    app.iduanju.ui.components.GlassTextButton("Xóa hết", color = c.danger, fontSize = 13.sp) {
                         store.clearLogs(pluginId)
                         lines = emptyList()
-                        onToast("已清空「$pluginName」运行日志")
+                        onToast("Đã xóa nhật ký «$pluginName»")
                     }
                 }
             }
             if (lines.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("暂无运行日志", color = c.tertiary, fontSize = 13.sp)
+                    Text("Chưa có nhật ký chạy", color = c.tertiary, fontSize = 13.sp)
                 }
             } else {
                 LazyColumn(
@@ -939,7 +939,7 @@ internal fun PluginLogDialog(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextAction("关闭", onClick = onDismiss)
+                TextAction("Đóng", onClick = onDismiss)
             }
         }
     }
@@ -952,7 +952,7 @@ internal fun InputDialog(title: String, hint: String, onDismiss: () -> Unit, onD
     var text by remember { mutableStateOf("") }
     val trimmed = text.trim()
     val ready = trimmed.isNotEmpty()
-    GlassConfirm(onDismiss, title, "添加", { onDone(trimmed) }, message = hint, confirmEnabled = ready) {
+    GlassConfirm(onDismiss, title, "Thêm", { onDone(trimmed) }, message = hint, confirmEnabled = ready) {
         GlassTextField(text, { text = it }, placeholder = "https://…", keyboardOptions = UrlKeyboard, keyboardActions = KeyboardActions(onDone = { if (ready) onDone(trimmed) }))
     }
 }
@@ -961,9 +961,9 @@ internal fun InputDialog(title: String, hint: String, onDismiss: () -> Unit, onD
 internal fun PasteDialog(onDismiss: () -> Unit, onDone: (String) -> Unit) {
     val clip = LocalClipboardManager.current
     var text by remember { mutableStateOf("") }
-    GlassConfirm(onDismiss, "粘贴插件内容", "安装", { onDone(text) }, confirmEnabled = text.isNotBlank()) {
-        GlassTextField(text, { text = it }, placeholder = ".idjplugin、M3U 频道列表或 TVBox JSON 配置", singleLine = false, minLines = 5, maxLines = 8, fontSize = 13.sp)
-        TextAction("从剪贴板粘贴") { clip.getText()?.text?.let { text = it } }
+    GlassConfirm(onDismiss, "Dán nội dung Plugin", "Cài đặt", { onDone(text) }, confirmEnabled = text.isNotBlank()) {
+        GlassTextField(text, { text = it }, placeholder = ".idjplugin, danh sách M3U hoặc cấu hình TVBox JSON", singleLine = false, minLines = 5, maxLines = 8, fontSize = 13.sp)
+        TextAction("Dán từ bộ nhớ tạm") { clip.getText()?.text?.let { text = it } }
     }
 }
 
@@ -973,16 +973,16 @@ internal fun CMSDialog(adultUnlocked: Boolean, onDismiss: () -> Unit, onDone: (S
     var api by remember { mutableStateOf("") }
     var adult by remember { mutableStateOf(false) }
     val ready = api.trim().isNotEmpty()
-    GlassConfirm(onDismiss, "添加采集站", "添加", { onDone(name.trim(), api.trim(), adultUnlocked && adult) }, message = "支持 http(s)://，http 地址会自动改用 https；如需纯 http / IP 接口请在「TVBox 配置 → 手动加站」添加。", confirmEnabled = ready) {
-        GlassTextField(name, { name = it }, label = "名称（可空）")
+    GlassConfirm(onDismiss, "Thêm nguồn CMS", "Thêm", { onDone(name.trim(), api.trim(), adultUnlocked && adult) }, message = "Hỗ trợ http(s)://; địa chỉ HTTP hoặc IP nội bộ hãy thêm ở «Cấu hình TVBox → Thêm nguồn thủ công».", confirmEnabled = ready) {
+        GlassTextField(name, { name = it }, label = "Tên (có thể bỏ trống)")
         Spacer(Modifier.height(10.dp))
-        GlassTextField(api, { api = it }, label = "采集接口", placeholder = "https://…/api.php/provide/vod/", keyboardOptions = UrlKeyboard, keyboardActions = KeyboardActions(onDone = { if (ready) onDone(name.trim(), api.trim(), adultUnlocked && adult) }))
-        if (adultUnlocked) CheckRow("成人站（解锁成人内容后才显示）", adult, { adult = it })
+        GlassTextField(api, { api = it }, label = "Địa chỉ API", placeholder = "https://…/api.php/provide/vod/", keyboardOptions = UrlKeyboard, keyboardActions = KeyboardActions(onDone = { if (ready) onDone(name.trim(), api.trim(), adultUnlocked && adult) }))
+        if (adultUnlocked) CheckRow("Nguồn 18+ (chỉ hiện sau khi mở khóa nội dung 18+)", adult, { adult = it })
     }
 }
 
-internal fun typeLabel(t: String) = when (t) { "video" -> "长视频"; "shortdrama" -> "短剧"; "comic" -> "漫画"; "live" -> "直播"; "music" -> "音乐"; "novel" -> "小说"; else -> t }
+internal fun typeLabel(t: String) = when (t) { "video" -> "Phim dài"; "shortdrama" -> "Phim ngắn"; "comic" -> "Truyện tranh"; "live" -> "Trực tiếp"; "music" -> "Nhạc"; "novel" -> "Tiểu thuyết"; else -> t }
 internal fun originLabel(o: String) = when {
-    o == "内置" -> "i短剧"; o == "paste" -> "粘贴"; o == "file" -> "文件"; o.startsWith("订阅：") -> "订阅"
-    o.startsWith("https://") -> runCatching { java.net.URI(o).host }.getOrNull() ?: "网址"; else -> o
+    o == "内置" -> "iDuanJu"; o == "paste" -> "Dán"; o == "file" -> "Tệp"; o.startsWith("订阅：") -> "Đăng ký"
+    o.startsWith("https://") -> runCatching { java.net.URI(o).host }.getOrNull() ?: "URL"; else -> o
 }

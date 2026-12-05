@@ -139,7 +139,7 @@ internal fun BoxScope.PanelHost(
                         PlayerPanel.Quality -> QualityPanel(session) { ui.panel = null }
                         PlayerPanel.Tracks -> TracksPanel(session)
                         PlayerPanel.More -> MorePanel(session, ui, enhance, nextDrama, onCopyTitle)
-                        PlayerPanel.Danmaku -> DanmakuSettingsSheet(pc = IdjDarkColors, onDismiss = { ui.panel = null }, onReset = { session.hint = "弹幕设置已重置" })
+                        PlayerPanel.Danmaku -> DanmakuSettingsSheet(pc = IdjDarkColors, onDismiss = { ui.panel = null }, onReset = { session.hint = "Đã đặt lại cài đặt bình luận" })
                         PlayerPanel.Channels -> ChannelList(session, Modifier.fillMaxWidth().weight(1f, fill = false)) { session.select(it) }
                         PlayerPanel.Guide -> GuidePanel(session, Modifier.fillMaxWidth().weight(1f, fill = false)) { ui.panel = null }
                         null -> Unit
@@ -151,8 +151,8 @@ internal fun BoxScope.PanelHost(
 }
 
 private fun panelName(p: PlayerPanel?): String = when (p) {
-    PlayerPanel.Episodes -> "选集"; PlayerPanel.Speed -> "倍速"; PlayerPanel.Quality -> "画质"; PlayerPanel.Tracks -> "音轨字幕"
-    PlayerPanel.More -> "更多设置"; PlayerPanel.Danmaku -> "弹幕设置"; PlayerPanel.Channels -> "频道"; PlayerPanel.Guide -> "节目单"; null -> ""
+    PlayerPanel.Episodes -> "Chọn tập"; PlayerPanel.Speed -> "Tốc độ"; PlayerPanel.Quality -> "Chất lượng"; PlayerPanel.Tracks -> "Âm thanh & Phụ đề"
+    PlayerPanel.More -> "Cài đặt khác"; PlayerPanel.Danmaku -> "Bình luận"; PlayerPanel.Channels -> "Kênh"; PlayerPanel.Guide -> "Lịch phát sóng"; null -> ""
 }
 
 @Composable
@@ -192,26 +192,26 @@ internal fun ColumnScope.EpisodesPanel(session: PlayerSession, onPick: (Int) -> 
     var reversed by remember(session.seriesId) { mutableStateOf(false) }
     val textual = remember(eps) { !session.seriesId.all { it.isDigit() } && EpisodeNames.textual(eps) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(if (session.queued) "章节" else "选集", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        Text(if (session.queued) "Chương" else "Chọn tập", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         Text(
-            if (textual || session.queued) "共 $total 集".let { if (session.queued) "共 $total 章" else it }
-            else "共 ${maxOf(total, if (d.lines.size > 1) 0 else d.totalEps)} 集 · 更新至 ${eps.lastOrNull()?.ep ?: total} 集",
+            if (textual || session.queued) "$total tập".let { if (session.queued) "$total chương" else it }
+            else "Tổng ${maxOf(total, if (d.lines.size > 1) 0 else d.totalEps)} tập · Đến tập ${eps.lastOrNull()?.ep ?: total}",
             color = Color.White.copy(0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 10.dp),
         )
-        if (total > 1) Row(Modifier.clip(RoundedCornerShape(10.dp)).pressClick(label = if (reversed) "切换为正序" else "切换为倒序") { reversed = !reversed }.padding(horizontal = 8.dp, vertical = 6.dp),
+        if (total > 1) Row(Modifier.clip(RoundedCornerShape(10.dp)).pressClick(label = if (reversed) "Chuyển xuôi" else "Chuyển ngược") { reversed = !reversed }.padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.SwapVert, null, Modifier.size(16.dp), tint = Color.White.copy(0.72f))
-            Text(if (reversed) "倒序" else "正序", color = Color.White.copy(0.72f), fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
+            Text(if (reversed) "Ngược" else "Xuôi", color = Color.White.copy(0.72f), fontSize = 12.sp, modifier = Modifier.padding(start = 3.dp))
         }
     }
     val seasons = remember(d.relatedSeries) {
         d.relatedSeries.map { it to app.iduanju.core.hongguo.SeasonParser.seasonNo(it.title) }.distinctBy { it.second }.sortedByDescending { it.second }
     }
     if (seasons.size > 1) ChipScroller(Modifier.padding(top = 12.dp)) {
-        seasons.forEach { (s, n) -> OptionChip("第 $n 季", s.seriesId == d.seriesId, onMedia = true) { if (s.seriesId != d.seriesId) onSeason(s.seriesId) } }
+        seasons.forEach { (s, n) -> OptionChip("Phần $n", s.seriesId == d.seriesId, onMedia = true) { if (s.seriesId != d.seriesId) onSeason(s.seriesId) } }
     }
     if (session.multiLine) ChipScroller(Modifier.padding(top = 12.dp)) {
-        session.lines.forEachIndexed { i, l -> if (l.episodes.isNotEmpty()) OptionChip(l.name.ifBlank { "线路 ${i + 1}" }, i == session.currentLineIndex, onMedia = true, minHeight = 30.dp) { session.selectLine(i) } }
+        session.lines.forEachIndexed { i, l -> if (l.episodes.isNotEmpty()) OptionChip(l.name.ifBlank { "Nguồn ${i + 1}" }, i == session.currentLineIndex, onMedia = true, minHeight = 30.dp) { session.selectLine(i) } }
     }
     val ranges = remember(total) { EpisodeGroups.ranges(total) }
     var group by remember(eps) { mutableIntStateOf(ranges.indexOfFirst { current in it }.coerceAtLeast(0)) }
@@ -267,7 +267,7 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
     val isNormal = kotlin.math.abs(current - 1.0f) < 0.01f
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("倍速播放", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+        Text("Tốc độ phát", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         Text(
             speedText(current),
             color = if (isNormal) Color.White else pc.accent,
@@ -279,16 +279,16 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
         if (!isNormal) {
             Box(
                 Modifier.height(28.dp).clip(CircleShape).background(pc.accentSoft)
-                    .pressClick(0.95f, label = "恢复原速") { haptics.tick(); session.applySpeed(1.0f) }
+                    .pressClick(0.95f, label = "1.0× mặc định") { haptics.tick(); session.applySpeed(1.0f) }
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("恢复原速", color = pc.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text("1.0× mặc định", color = pc.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Box(
             Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(0.10f))
-                .pressClick(0.92f, label = "关闭") { close() },
+                .pressClick(0.92f, label = "Đóng") { close() },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Close, null, tint = Color.White.copy(0.78f), modifier = Modifier.size(14.dp))
@@ -304,7 +304,7 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
         Box(
             Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(0.10f))
                 .graphicsLayer { alpha = if (canDec) 1f else 0.3f }
-                .pressClick(0.92f, enabled = canDec, label = "减速") {
+                .pressClick(0.92f, enabled = canDec, label = "Giảm tốc") {
                     haptics.tick()
                     session.applySpeed(allSteps[(currentIndex - 1).coerceAtLeast(0)])
                 },
@@ -357,7 +357,7 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
         Box(
             Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(0.10f))
                 .graphicsLayer { alpha = if (canInc) 1f else 0.3f }
-                .pressClick(0.92f, enabled = canInc, label = "加速") {
+                .pressClick(0.92f, enabled = canInc, label = "Tăng tốc") {
                     haptics.tick()
                     session.applySpeed(allSteps[(currentIndex + 1).coerceAtMost(allSteps.lastIndex)])
                 },
@@ -391,7 +391,7 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
     }
 
     Spacer(Modifier.height(12.dp))
-    Text("长按画面任意处即刻 2× 速看，左右滑动微调 · 上滑锁定", color = Color.White.copy(0.48f), fontSize = 11.sp)
+    Text("Nhấn giữ để phát 2×, vuốt ngang chỉnh tốc độ · vuốt lên để khóa", color = Color.White.copy(0.48f), fontSize = 11.sp)
 }
 
 /** 线路 (when the title has several) · 画质 · 播放源. Live: the channel's sources. */
@@ -399,26 +399,26 @@ private fun SpeedPanel(session: PlayerSession, close: () -> Unit) {
 private fun QualityPanel(session: PlayerSession, close: () -> Unit) {
     LaunchedEffect(session.episode?.vid) { session.ensureStreams() }
     if (session.multiLine) {
-        PanelTitle("线路", "切换后保持集数与进度")
+        PanelTitle("Nguồn", "Giữ tập & tiến độ khi đổi")
         Spacer(Modifier.height(8.dp))
         session.lines.forEachIndexed { i, l ->
             val ok = session.epIndex in l.episodes.indices
-            PanelRow(l.name.ifBlank { "线路 ${i + 1}" }, if (ok) "${l.episodes.size} 集" else if (l.episodes.isEmpty()) "无可用集" else "仅 ${l.episodes.size} 集", i == session.currentLineIndex, l.episodes.isNotEmpty()) { session.selectLine(i); close() }
+            PanelRow(l.name.ifBlank { "Nguồn ${i + 1}" }, if (ok) "${l.episodes.size} tập" else if (l.episodes.isEmpty()) "Không có tập" else "Chỉ ${l.episodes.size} tập", i == session.currentLineIndex, l.episodes.isNotEmpty()) { session.selectLine(i); close() }
         }
-        PanelLabel("画质")
-    } else PanelTitle(if (session.channelList) "线路" else "画质", null)
+        PanelLabel("Chất lượng")
+    } else PanelTitle(if (session.channelList) "Nguồn" else "Chất lượng", null)
     if (!session.multiLine) Spacer(Modifier.height(8.dp))
     val streams = session.streams
     if (streams.isEmpty()) {
-        val q = session.quality ?: session.tags.res ?: "自动"
+        val q = session.quality ?: session.tags.res ?: "Tự động"
         PanelRow(q, session.player.videoFormat?.takeIf { it.width > 0 }?.let { "${it.width}×${it.height}" } ?: "", true) { close() }
     } else streams.forEach { s ->
         val on = s.streamId == session.stream?.streamId
-        PanelRow(if (session.channelList) session.liveLineName(s) else s.quality?.ifBlank { null } ?: "自动", streamDetail(s, if (on) session else null), on) { session.selectStream(s); close() }
+        PanelRow(if (session.channelList) session.liveLineName(s) else s.quality?.ifBlank { null } ?: "Tự động", streamDetail(s, if (on) session else null), on) { session.selectStream(s); close() }
     }
     session.detail?.source?.takeIf { it.isNotBlank() }?.let {
-        PanelLabel("播放源")
-        PanelRow(it, "当前", true) { close() }
+        PanelLabel("Nguồn phát")
+        PanelRow(it, "Hiện tại", true) { close() }
     }
 }
 
@@ -438,16 +438,16 @@ private fun streamDetail(s: HGStream, playing: PlayerSession?): String {
 
 @Composable
 private fun TracksPanel(session: PlayerSession) {
-    PanelTitle("音轨字幕", null)
-    PanelLabel("音轨")
+    PanelTitle("Âm thanh & Phụ đề", null)
+    PanelLabel("Âm thanh")
     val audio = session.audioTracks
-    if (audio.isEmpty()) PanelRow(session.tags.audio ?: "默认音轨", "", true) { }
+    if (audio.isEmpty()) PanelRow(session.tags.audio ?: "Âm thanh mặc định", "", true) { }
     else audio.forEach { t -> PanelRow(t.label, t.detail, t.selected) { session.selectAudio(t) } }
-    PanelLabel("字幕")
+    PanelLabel("Phụ đề")
     val text = session.textTracks
-    if (text.isEmpty()) PanelRow("关闭", "当前视频没有可选字幕", true) { }
+    if (text.isEmpty()) PanelRow("Tắt", "Video này không có phụ đề", true) { }
     else {
-        PanelRow("关闭", "", text.none { it.selected }) { session.selectText(null) }
+        PanelRow("Tắt", "", text.none { it.selected }) { session.selectText(null) }
         text.forEach { t -> PanelRow(t.label, t.detail, t.selected) { session.selectText(t) } }
     }
 }
@@ -457,20 +457,20 @@ private fun TracksPanel(session: PlayerSession) {
 @Composable
 private fun MorePanel(session: PlayerSession, ui: PlayerUi, enhance: EnhanceState, nextDrama: NextDramaController, onCopyTitle: () -> Unit) {
     val sleepNote = when {
-        session.sleepMode == -1 -> "定时：播完本集"
-        session.sleepMode > 0 && session.sleepEndMs > 0L -> "定时：约 ${((session.sleepEndMs - System.currentTimeMillis()).coerceAtLeast(0L) / 60_000L) + 1} 分钟后暂停"
+        session.sleepMode == -1 -> "Hẹn giờ: Hết tập này"
+        session.sleepMode > 0 && session.sleepEndMs > 0L -> "Hẹn giờ: Tạm dừng sau ~${((session.sleepEndMs - System.currentTimeMillis()).coerceAtLeast(0L) / 60_000L) + 1} phút"
         else -> null
     }
-    PanelTitle("更多设置", sleepNote)
+    PanelTitle("Cài đặt khác", sleepNote)
     Spacer(Modifier.height(10.dp))
     // Quick access to Quality/Lines and Audio/Subtitles (kept off portrait dock for an uncrowded layout).
     if (!session.live) {
-        val qualitySub = session.quality?.takeIf { it.isNotBlank() } ?: session.tags.res ?: "自动"
+        val qualitySub = session.quality?.takeIf { it.isNotBlank() } ?: session.tags.res ?: "Tự động"
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickPill(if (session.multiLine) "画质 / 线路" else "画质 · $qualitySub", Icons.Filled.HighQuality, false, Modifier.weight(1f)) {
+            QuickPill(if (session.multiLine) "Chất lượng / Nguồn" else "Chất lượng · $qualitySub", Icons.Filled.HighQuality, false, Modifier.weight(1f)) {
                 ui.panel = PlayerPanel.Quality
             }
-            QuickPill("音轨 / 字幕", Icons.Filled.ClosedCaption, false, Modifier.weight(1f)) {
+            QuickPill("Âm thanh / Phụ đề", Icons.Filled.ClosedCaption, false, Modifier.weight(1f)) {
                 ui.panel = PlayerPanel.Tracks
             }
         }
@@ -480,34 +480,34 @@ private fun MorePanel(session: PlayerSession, ui: PlayerUi, enhance: EnhanceStat
         Row(
             Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(0.08f))
                 .border(0.8.dp, Color.White.copy(0.10f), RoundedCornerShape(12.dp))
-                .pressClick(0.98f, label = "弹幕设置") { ui.panel = PlayerPanel.Danmaku }.padding(horizontal = 12.dp, vertical = 6.dp),
+                .pressClick(0.98f, label = "Cài đặt bình luận") { ui.panel = PlayerPanel.Danmaku }.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Filled.Subtitles, null, tint = Color.White.copy(0.86f), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))
-            Text("弹幕设置", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text("Cài đặt bình luận", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(DanmakuPrefs.summary(), color = Color.White.copy(0.55f), fontSize = 12.sp)
             Spacer(Modifier.width(4.dp))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color.White.copy(0.55f), modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.height(12.dp))
     }
-    OptionRow("画面比例", listOf("适应" to false, "铺满" to true), ui.fill) {
+    OptionRow("Tỷ lệ khung", listOf("Vừa khung" to false, "Lấp đầy" to true), ui.fill) {
         ui.applyFill(it)
-        session.hint = if (it) "画面：铺满裁剪" else "画面：完整适应"
+        session.hint = if (it) "Khung hình: Phóng lấp đầy" else "Khung hình: Vừa màn hình"
     }
-    OptionRow("AI 超分辨率 (EWA-Lanczos4)", listOf("关闭" to 0, "标准" to 1, "强效" to 2), enhance.level) { enhance.applyLevel(it) }
-    if (session.nativeHdr) OptionRow("SDR 转 HDR (逆色调映射) · 当前片源已是原生 ${session.tags.range}", listOf("原生 ${session.tags.range}" to true), true, enabled = false) { }
-    else OptionRow("SDR 转 HDR (逆色调映射)", listOf("关闭" to false, "开启" to true), enhance.sdrToHdr) { enhance.applyHdr(it) }
-    OptionRow("定时关闭", listOf("关" to 0, "本集完" to -1, "15分" to 15, "30分" to 30, "60分" to 60).filter { !(session.channelList && it.second == -1) }, session.sleepMode) { session.setSleep(it) }
-    if (!session.queued && !session.channelList) OptionRow("自动连播", listOf("开启" to true, "关闭" to false), session.autoNext) { session.applyAutoNext(it) }
-    if (nextDrama.capable) OptionRow("播完连刷推荐 (最后一集播完自动续播下一部)", listOf("开启" to true, "关闭" to false), nextDrama.enabled) { nextDrama.applyEnabled(it) }
-    Text("快捷操作", color = Color.White.copy(0.60f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    OptionRow("Siêu phân giải AI (EWA-Lanczos4)", listOf("Tắt" to 0, "Chuẩn" to 1, "Mạnh" to 2), enhance.level) { enhance.applyLevel(it) }
+    if (session.nativeHdr) OptionRow("SDR sang HDR · Nguồn đã là ${session.tags.range} gốc", listOf("${session.tags.range} gốc" to true), true, enabled = false) { }
+    else OptionRow("SDR sang HDR", listOf("Tắt" to false, "Bật" to true), enhance.sdrToHdr) { enhance.applyHdr(it) }
+    OptionRow("Hẹn giờ tắt", listOf("Tắt" to 0, "Hết tập" to -1, "15p" to 15, "30p" to 30, "60p" to 60).filter { !(session.channelList && it.second == -1) }, session.sleepMode) { session.setSleep(it) }
+    if (!session.queued && !session.channelList) OptionRow("Tự phát tiếp", listOf("Bật" to true, "Tắt" to false), session.autoNext) { session.applyAutoNext(it) }
+    if (nextDrama.capable) OptionRow("Tự phát phim đề xuất khi hết bộ", listOf("Bật" to true, "Tắt" to false), nextDrama.enabled) { nextDrama.applyEnabled(it) }
+    Text("Thao tác nhanh", color = Color.White.copy(0.60f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuickPill("技术信息", Icons.Filled.Info, ui.showTech, Modifier.weight(1f)) { ui.showTech = !ui.showTech; ui.showChrome = true }
-        QuickPill(if (session.muted) "已静音" else "静音", if (session.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, session.muted, Modifier.weight(1f)) { session.toggleMute() }
-        QuickPill(if (session.channelList) "复制频道名" else "复制剧名", Icons.Filled.ContentCopy, false, Modifier.weight(1f), onCopyTitle)
+        QuickPill("Thông số kỹ thuật", Icons.Filled.Info, ui.showTech, Modifier.weight(1f)) { ui.showTech = !ui.showTech; ui.showChrome = true }
+        QuickPill(if (session.muted) "Đã tắt tiếng" else "Tắt tiếng", if (session.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, session.muted, Modifier.weight(1f)) { session.toggleMute() }
+        QuickPill(if (session.channelList) "Chép tên kênh" else "Chép tên phim", Icons.Filled.ContentCopy, false, Modifier.weight(1f), onCopyTitle)
     }
 }
 

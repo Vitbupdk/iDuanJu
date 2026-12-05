@@ -111,7 +111,7 @@ internal fun LiveBadge(modifier: Modifier = Modifier) {
 
 @Composable
 private fun ReplayBadge() {
-    Text("回看", color = IdjDarkColors.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
+    Text("Xem lại", color = IdjDarkColors.accent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
         modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(IdjDarkColors.accent.copy(0.20f)).padding(horizontal = 7.dp, vertical = 2.dp))
 }
 
@@ -126,7 +126,7 @@ internal fun LiveHeading(session: PlayerSession, dims: PlayerDimens, modifier: M
             maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = Shadow(Color.Black.copy(0.65f), blurRadius = 6f)))
         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (session.replay != null) ReplayBadge() else LiveBadge()
-            val sub = listOfNotNull(if (n > 1 && i >= 0) "线路 ${i + 1}/$n" else null, session.replay?.title ?: ep?.page?.takeIf { it.isNotBlank() }, session.tags.res).joinToString(" · ")
+            val sub = listOfNotNull(if (n > 1 && i >= 0) "Nguồn ${i + 1}/$n" else null, session.replay?.title ?: ep?.page?.takeIf { it.isNotBlank() }, session.tags.res).joinToString(" · ")
             if (sub.isNotEmpty()) Text(sub, color = Color.White.copy(0.72f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -142,8 +142,8 @@ internal fun LiveProgramLine(session: PlayerSession, modifier: Modifier = Modifi
     Text(
         buildAnnotatedString {
             val dim = SpanStyle(color = Color.White.copy(0.6f))
-            if (now != null) { withStyle(dim) { append("正在播 ") }; append(now.title) }
-            if (next != null) withStyle(dim) { append((if (now != null) "  ·  " else "") + "接着 ${clockOf(next.start)} ${next.title}") }
+            if (now != null) { withStyle(dim) { append("Đang phát ") }; append(now.title) }
+            if (next != null) withStyle(dim) { append((if (now != null) "  ·  " else "") + "Tiếp theo ${clockOf(next.start)} ${next.title}") }
         },
         modifier, color = Color.White.copy(0.92f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         style = TextStyle(shadow = Shadow(Color.Black.copy(0.6f), blurRadius = 5f)),
@@ -161,19 +161,19 @@ internal fun LiveControls(session: PlayerSession, ui: PlayerUi, dims: PlayerDime
     val openChannels = { if (dims.landscape) { ui.panel = null; ui.channelDrawer = !ui.channelDrawer } else ui.toggle(PlayerPanel.Channels) }
     if (dims.landscape) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.weight(1f).padding(end = 8.dp)) { LiveProgramLine(session) }
-        LandChip(Icons.AutoMirrored.Filled.FormatListBulleted, "频道", null, ui.channelDrawer, enabled) { openChannels() }
-        if (guide) LandChip(Icons.Filled.EventNote, "节目单", null, ui.panel == PlayerPanel.Guide, enabled) { ui.toggle(PlayerPanel.Guide) }
-        LandChip(Icons.Filled.SwapHoriz, "线路", lineValue, ui.panel == PlayerPanel.Quality, enabled && n > 0) { if (n > 1) ui.toggle(PlayerPanel.Quality) else session.retry() }
-        LandChip(Icons.Filled.AspectRatio, "画面", if (ui.fill) "铺满" else "适应", ui.fill, enabled) { ui.applyFill(!ui.fill) }
-        LandChip(Icons.Filled.ClosedCaption, "音轨字幕", null, ui.panel == PlayerPanel.Tracks, enabled) { ui.toggle(PlayerPanel.Tracks) }
-        if (canToggleOrientation) HudIcon(Icons.Filled.FullscreenExit, "退出全屏", onOrientation)
+        LandChip(Icons.AutoMirrored.Filled.FormatListBulleted, "Kênh", null, ui.channelDrawer, enabled) { openChannels() }
+        if (guide) LandChip(Icons.Filled.EventNote, "Lịch phát sóng", null, ui.panel == PlayerPanel.Guide, enabled) { ui.toggle(PlayerPanel.Guide) }
+        LandChip(Icons.Filled.SwapHoriz, "Nguồn", lineValue, ui.panel == PlayerPanel.Quality, enabled && n > 0) { if (n > 1) ui.toggle(PlayerPanel.Quality) else session.retry() }
+        LandChip(Icons.Filled.AspectRatio, "Khung hình", if (ui.fill) "Lấp đầy" else "Vừa khung", ui.fill, enabled) { ui.applyFill(!ui.fill) }
+        LandChip(Icons.Filled.ClosedCaption, "Âm thanh & Phụ đề", null, ui.panel == PlayerPanel.Tracks, enabled) { ui.toggle(PlayerPanel.Tracks) }
+        if (canToggleOrientation) HudIcon(Icons.Filled.FullscreenExit, "Thoát toàn màn hình", onOrientation)
     } else Row(Modifier.fillMaxWidth()) {
-        ActionBtn(Icons.AutoMirrored.Filled.FormatListBulleted, "频道", null, ui.panel == PlayerPanel.Channels, false, enabled) { openChannels() }
-        if (guide) ActionBtn(Icons.Filled.EventNote, "节目单", null, ui.panel == PlayerPanel.Guide, false, enabled) { ui.toggle(PlayerPanel.Guide) }
-        ActionBtn(Icons.Filled.SwapHoriz, "线路", lineValue, ui.panel == PlayerPanel.Quality, false, enabled && n > 0) { if (n > 1) ui.toggle(PlayerPanel.Quality) else session.retry() }
-        ActionBtn(Icons.Filled.AspectRatio, "画面", if (ui.fill) "铺满" else "适应", false, ui.fill, enabled) { ui.applyFill(!ui.fill) }
-        ActionBtn(Icons.Filled.ClosedCaption, "音轨字幕", null, ui.panel == PlayerPanel.Tracks, false, enabled) { ui.toggle(PlayerPanel.Tracks) }
-        if (canToggleOrientation) ActionBtn(Icons.Filled.Fullscreen, "全屏", null, false, false, enabled, onOrientation)
+        ActionBtn(Icons.AutoMirrored.Filled.FormatListBulleted, "Kênh", null, ui.panel == PlayerPanel.Channels, false, enabled) { openChannels() }
+        if (guide) ActionBtn(Icons.Filled.EventNote, "Lịch phát sóng", null, ui.panel == PlayerPanel.Guide, false, enabled) { ui.toggle(PlayerPanel.Guide) }
+        ActionBtn(Icons.Filled.SwapHoriz, "Nguồn", lineValue, ui.panel == PlayerPanel.Quality, false, enabled && n > 0) { if (n > 1) ui.toggle(PlayerPanel.Quality) else session.retry() }
+        ActionBtn(Icons.Filled.AspectRatio, "Khung hình", if (ui.fill) "Lấp đầy" else "Vừa khung", false, ui.fill, enabled) { ui.applyFill(!ui.fill) }
+        ActionBtn(Icons.Filled.ClosedCaption, "Âm thanh & Phụ đề", null, ui.panel == PlayerPanel.Tracks, false, enabled) { ui.toggle(PlayerPanel.Tracks) }
+        if (canToggleOrientation) ActionBtn(Icons.Filled.Fullscreen, "Toàn màn hình", null, false, false, enabled, onOrientation)
     }
 }
 
@@ -182,18 +182,18 @@ internal fun LiveControls(session: PlayerSession, ui: PlayerUi, dims: PlayerDime
 internal fun ReplayControls(session: PlayerSession, ui: PlayerUi, dims: PlayerDimens, enabled: Boolean) {
     val openChannels = { if (dims.landscape) { ui.panel = null; ui.channelDrawer = !ui.channelDrawer } else ui.toggle(PlayerPanel.Channels) }
     if (dims.landscape) Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LandChip(Icons.Filled.LiveTv, "返回直播", null, true, enabled) { session.backToLive() }
+        LandChip(Icons.Filled.LiveTv, "Về trực tiếp", null, true, enabled) { session.backToLive() }
         Spacer(Modifier.weight(1f))
-        LandChip(Icons.Filled.EventNote, "节目单", null, ui.panel == PlayerPanel.Guide, enabled) { ui.toggle(PlayerPanel.Guide) }
-        LandChip(Icons.AutoMirrored.Filled.FormatListBulleted, "频道", null, ui.channelDrawer, enabled) { openChannels() }
-        LandChip(Icons.Filled.Speed, "倍速", speedText(session.speed), session.speed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
-        LandChip(Icons.Filled.SwapHoriz, "线路", null, ui.panel == PlayerPanel.Quality, enabled && session.streams.size > 1) { ui.toggle(PlayerPanel.Quality) }
+        LandChip(Icons.Filled.EventNote, "Lịch phát sóng", null, ui.panel == PlayerPanel.Guide, enabled) { ui.toggle(PlayerPanel.Guide) }
+        LandChip(Icons.AutoMirrored.Filled.FormatListBulleted, "Kênh", null, ui.channelDrawer, enabled) { openChannels() }
+        LandChip(Icons.Filled.Speed, "Tốc độ", speedText(session.speed), session.speed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
+        LandChip(Icons.Filled.SwapHoriz, "Nguồn", null, ui.panel == PlayerPanel.Quality, enabled && session.streams.size > 1) { ui.toggle(PlayerPanel.Quality) }
     } else Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        ActionBtn(Icons.Filled.LiveTv, "返回直播", null, false, true, enabled) { session.backToLive() }
-        ActionBtn(Icons.Filled.EventNote, "节目单", null, ui.panel == PlayerPanel.Guide, false, enabled) { ui.toggle(PlayerPanel.Guide) }
-        ActionBtn(Icons.AutoMirrored.Filled.FormatListBulleted, "频道", null, ui.panel == PlayerPanel.Channels, false, enabled) { openChannels() }
-        ActionBtn(Icons.Filled.Speed, "倍速", speedText(session.speed), ui.panel == PlayerPanel.Speed, session.speed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
-        ActionBtn(Icons.Filled.SwapHoriz, "线路", null, ui.panel == PlayerPanel.Quality, false, enabled && session.streams.size > 1) { ui.toggle(PlayerPanel.Quality) }
+        ActionBtn(Icons.Filled.LiveTv, "Về trực tiếp", null, false, true, enabled) { session.backToLive() }
+        ActionBtn(Icons.Filled.EventNote, "Lịch phát sóng", null, ui.panel == PlayerPanel.Guide, false, enabled) { ui.toggle(PlayerPanel.Guide) }
+        ActionBtn(Icons.AutoMirrored.Filled.FormatListBulleted, "Kênh", null, ui.panel == PlayerPanel.Channels, false, enabled) { openChannels() }
+        ActionBtn(Icons.Filled.Speed, "Tốc độ", speedText(session.speed), ui.panel == PlayerPanel.Speed, session.speed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
+        ActionBtn(Icons.Filled.SwapHoriz, "Nguồn", null, ui.panel == PlayerPanel.Quality, false, enabled && session.streams.size > 1) { ui.toggle(PlayerPanel.Quality) }
     }
 }
 
@@ -219,32 +219,32 @@ internal fun GuidePanel(session: PlayerSession, modifier: Modifier, close: () ->
     val state = rememberLazyListState()
     LaunchedEffect(list) { list?.indexOfFirst { it.end > now }?.takeIf { it > 1 && day == 0 }?.let { state.scrollToItem(it - 1) } }
     Column(modifier) {
-        PanelTitle("节目单", ep?.title)
+        PanelTitle("Lịch phát sóng", ep?.title)
         LazyRow(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val past = (meta?.replayDays ?: 0).coerceAtLeast(1).coerceAtMost(3)
             items((-past..1).toList(), key = { it }) { d ->
-                OptionChip(when (d) { 0 -> "今天"; -1 -> "昨天"; 1 -> "明天"; -2 -> "前天"; else -> SimpleDateFormat("M月d日", Locale.getDefault()).format(Date(now + d * 86_400_000L)) }, d == day, onMedia = true, minHeight = 30.dp) { day = d }
+                OptionChip(when (d) { 0 -> "Hôm nay"; -1 -> "Hôm qua"; 1 -> "Ngày mai"; -2 -> "Hôm kia"; else -> SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(now + d * 86_400_000L)) }, d == day, onMedia = true, minHeight = 30.dp) { day = d }
             }
         }
         val rows = list
         when {
             rows == null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { GlassSpinner(color = Color.White) }
-            rows.isEmpty() -> Text("这一天没有节目单", color = Color.White.copy(0.6f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 28.dp).align(Alignment.CenterHorizontally))
+            rows.isEmpty() -> Text("Không có lịch phát sóng ngày này", color = Color.White.copy(0.6f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 28.dp).align(Alignment.CenterHorizontally))
             else -> LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), state = state, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 itemsIndexed(rows, key = { i, p -> "$i:${p.start}" }) { _, p ->
                     val onAir = p.start <= now && now < p.end
                     val past = p.end <= now
                     val current = session.replay?.let { it.start == p.start && it.title == p.title } ?: onAir
                     Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(if (current) pc.accentSoft else Color.Transparent)
-                        .then(if (past && replayable) Modifier.pressClick(0.98f, label = "回看 ${p.title}") { session.playReplay(p); close() }
-                            else if (onAir && session.replay != null) Modifier.pressClick(0.98f, label = "返回直播") { session.backToLive(); close() } else Modifier)
+                        .then(if (past && replayable) Modifier.pressClick(0.98f, label = "Xem lại ${p.title}") { session.playReplay(p); close() }
+                            else if (onAir && session.replay != null) Modifier.pressClick(0.98f, label = "Về trực tiếp") { session.backToLive(); close() } else Modifier)
                         .semantics { selected = current }.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(clockOf(p.start), color = if (current) pc.accent else Color.White.copy(if (past && !replayable) 0.35f else 0.6f), fontSize = 12.sp, modifier = Modifier.widthIn(min = 44.dp))
                         Text(p.title, color = if (current) pc.accent else Color.White.copy(if (past && !replayable) 0.45f else 0.92f), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                             fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
                         when {
-                            onAir -> Text("直播中", color = pc.danger, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
-                            past && replayable -> Text("回看", color = pc.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                            onAir -> Text("Đang phát", color = pc.danger, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                            past && replayable -> Text("Xem lại", color = pc.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
                         }
                     }
                 }
@@ -291,14 +291,14 @@ internal fun ChannelList(session: PlayerSession, modifier: Modifier, onPick: (In
     LaunchedEffect(group, channels) { shown.indexOf(session.epIndex).takeIf { it >= 0 }?.let { state.scrollToItem((it - 3).coerceAtLeast(0)) } ?: state.scrollToItem(0) }
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("频道", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Kênh", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text("${shown.size} / ${channels.size}", color = Color.White.copy(0.6f), fontSize = 12.sp)
         }
-        GlassSearchField(query, { query = it }, Modifier.padding(top = 10.dp), placeholder = "搜索频道", colors = pc, minHeight = 40.dp)
+        GlassSearchField(query, { query = it }, Modifier.padding(top = 10.dp), placeholder = "Tìm kênh", colors = pc, minHeight = 40.dp)
         LazyRow(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(groups, key = { it }) { g -> OptionChip(g.removePrefix("\u0000"), g == group && query.isBlank(), onMedia = true, minHeight = 30.dp) { query = ""; group = g } }
         }
-        if (shown.isEmpty()) Text(if (group == FAV && query.isBlank()) "还没有收藏的频道" else "没有匹配的频道", color = Color.White.copy(0.6f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 24.dp).align(Alignment.CenterHorizontally))
+        if (shown.isEmpty()) Text(if (group == FAV && query.isBlank()) "Chưa có kênh yêu thích" else "Không có kênh phù hợp", color = Color.White.copy(0.6f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 24.dp).align(Alignment.CenterHorizontally))
         LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), state = state, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             items(shown, key = { it }, contentType = { 0 }) { i ->
                 val ep = channels[i]
@@ -309,8 +309,8 @@ internal fun ChannelList(session: PlayerSession, modifier: Modifier, onPick: (In
 }
 
 // not names a list could use for a group of its own
-private const val ALL = "\u0000全部"
-private const val FAV = "\u0000收藏"
+private const val ALL = "\u0000Tất cả"
+private const val FAV = "\u0000Yêu thích"
 
 @Composable
 private fun ChannelRow(ep: HGEpisode, number: Int, current: Boolean, starred: Boolean, onStar: () -> Unit, onClick: () -> Unit) {
@@ -318,7 +318,7 @@ private fun ChannelRow(ep: HGEpisode, number: Int, current: Boolean, starred: Bo
     val meta = remember(ep.media) { ChannelMeta.of(ep) }
     val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(if (current) pc.accentSoft else Color.Transparent)
-        .pressClick(0.98f, label = ep.title.ifBlank { "频道 $number" }, onClick = onClick).semantics { selected = current }.padding(start = 10.dp),
+        .pressClick(0.98f, label = ep.title.ifBlank { "Kênh $number" }, onClick = onClick).semantics { selected = current }.padding(start = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text("%02d".format(number), color = if (current) pc.accent else Color.White.copy(0.45f), fontSize = 11.sp, modifier = Modifier.widthIn(min = 26.dp))
         Box(Modifier.size(34.dp, 24.dp), contentAlignment = Alignment.Center) {
@@ -327,9 +327,9 @@ private fun ChannelRow(ep: HGEpisode, number: Int, current: Boolean, starred: Bo
             else Icon(Icons.Filled.LiveTv, null, Modifier.size(18.dp), tint = Color.White.copy(0.35f))
         }
         Spacer(Modifier.width(10.dp))
-        Text(ep.title.ifBlank { "频道 $number" }, color = if (current) pc.accent else Color.White.copy(0.9f), fontSize = 14.sp, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+        Text(ep.title.ifBlank { "Kênh $number" }, color = if (current) pc.accent else Color.White.copy(0.9f), fontSize = 14.sp, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (meta.sources > 1) Text("${meta.sources} 条线路", color = Color.White.copy(0.45f), fontSize = 11.sp, modifier = Modifier.padding(start = 6.dp))
-        PlainIconButton(if (starred) Icons.Filled.Star else Icons.Filled.StarBorder, if (starred) "取消收藏" else "收藏", tint = if (starred) pc.accentWarm else Color.White.copy(0.4f), iconSize = 18.dp, onClick = onStar)
+        if (meta.sources > 1) Text("${meta.sources} nguồn", color = Color.White.copy(0.45f), fontSize = 11.sp, modifier = Modifier.padding(start = 6.dp))
+        PlainIconButton(if (starred) Icons.Filled.Star else Icons.Filled.StarBorder, if (starred) "Bỏ thích" else "Yêu thích", tint = if (starred) pc.accentWarm else Color.White.copy(0.4f), iconSize = 18.dp, onClick = onStar)
     }
 }

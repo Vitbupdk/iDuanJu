@@ -491,7 +491,7 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
                     is HongguoWebAccount.QRPollResult.Expired -> qrStatus = "expired"
                     is HongguoWebAccount.QRPollResult.Confirmed -> {
                         if (userInitiated) {
-                            saveNotice = "已确认授权，正在同步账号…"
+                            saveNotice = "Đã xác nhận ủy quyền, đang đồng bộ tài khoản…"
                             saveError = false
                         }
                     }
@@ -518,10 +518,10 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
             if (userInitiated && loggedInName == null) {
                 saveError = pollRes is HongguoWebAccount.QRPollResult.Expired
                 saveNotice = when (pollRes) {
-                    is HongguoWebAccount.QRPollResult.Scanned -> "已检测到扫码，请在红果短剧 App 中点击「确认登录」"
-                    is HongguoWebAccount.QRPollResult.Expired -> "二维码已过期，请点击「刷新二维码」重新获取"
-                    is HongguoWebAccount.QRPollResult.Confirmed -> "正在同步红果会话，请稍等 1–2 秒后再点一次"
-                    else -> "尚未检测到确认状态，请确认已在红果短剧 App 中点击「确认登录」"
+                    is HongguoWebAccount.QRPollResult.Scanned -> "Đã quét mã, vui lòng nhấn «Xác nhận đăng nhập» trên app Hồng Quả"
+                    is HongguoWebAccount.QRPollResult.Expired -> "Mã QR đã hết hạn, nhấn «Làm mới mã QR» để lấy mã mới"
+                    is HongguoWebAccount.QRPollResult.Confirmed -> "Đang đồng bộ phiên Hồng Quả, đợi 1–2 giây rồi nhấn lại"
+                    else -> "Chưa thấy xác nhận, hãy kiểm tra đã nhấn «Xác nhận đăng nhập» trên app Hồng Quả"
                 }
             }
         } finally {
@@ -587,12 +587,12 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
             val ok = withContext(Dispatchers.IO) { saveQrBitmapToGallery(context, bmp) }
             savingQr = false
             if (ok) {
-                val msg = "已保存到相册，可在红果 App 扫一扫中选择相册图片"
+                val msg = "Đã lưu vào Thư viện ảnh, dùng app Hồng Quả quét ảnh để đăng nhập"
                 saveNotice = msg
                 saveError = false
                 GlassToast.show(msg, long = true)
             } else {
-                val msg = "保存失败，请检查相册权限后重试"
+                val msg = "Lưu thất bại, kiểm tra quyền Thư viện ảnh rồi thử lại"
                 saveNotice = msg
                 saveError = true
                 GlassToast.show(msg)
@@ -608,7 +608,7 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
             .navigationBarsPadding(),
     ) {
         // Native Top Bar
-        DSNavBar("登录红果账号", leading = { BackButton(onClick = onBack) })
+        DSNavBar("Đăng nhập Hồng Quả", leading = { BackButton(onClick = onBack) })
         Hairline()
 
         if (loggedInName != null) {
@@ -620,7 +620,7 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             ) {
                 Text(
-                    "已登录红果账号「$loggedInName」，正在返回…",
+                    "Đã đăng nhập «$loggedInName», đang quay lại…",
                     color = c.ok,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
@@ -776,7 +776,7 @@ fun HongguoLoginScreen(onBack: () -> Unit) {
                         )
 
                         Text(
-                            "登录后看剧记录与进度将自动同步到你的红果账号",
+                            "Sau khi đăng nhập, lịch sử & tiến độ sẽ đồng bộ vào tài khoản Hồng Quả",
                             color = c.secondary,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center,
@@ -815,7 +815,7 @@ private fun QrLoginCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                "使用红果短剧 App 扫码登录",
+                "Quét mã QR bằng app Hồng Quả",
                 color = c.text,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -823,7 +823,7 @@ private fun QrLoginCard(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "打开红果短剧 App →「我的」右上角 ≡ → 扫一扫",
+                "Mở app Hồng Quả → «Tôi» góc trên phải ≡ → Quét mã",
                 color = c.secondary,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
@@ -843,7 +843,7 @@ private fun QrLoginCard(
             if (qrBitmap != null) {
                 Image(
                     bitmap = qrBitmap.asImageBitmap(),
-                    contentDescription = "红果登录二维码",
+                    contentDescription = "Mã QR đăng nhập Hồng Quả",
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(12.dp),
@@ -863,12 +863,12 @@ private fun QrLoginCard(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Text(
-                                "二维码已过期",
+                                "Mã QR đã hết hạn",
                                 color = Color.White,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            GlassButton("点击刷新", size = ButtonSize.Small, onClick = onRefresh)
+                            GlassButton("Nhấn làm mới", size = ButtonSize.Small, onClick = onRefresh)
                         }
                     }
                 } else if (qrStatus == "scanned") {
@@ -890,7 +890,7 @@ private fun QrLoginCard(
                                 modifier = Modifier.size(34.dp),
                             )
                             Text(
-                                "已扫码，请在手机上点击确认",
+                                "Đã quét mã, hãy xác nhận trên điện thoại",
                                 color = Color.White,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -906,7 +906,7 @@ private fun QrLoginCard(
                 ) {
                     GlassSpinner(size = 28.dp, color = Color(0xFF286DEF), stroke = 2.5.dp)
                     Text(
-                        "正在获取二维码…",
+                        "Đang lấy mã QR…",
                         color = Color(0xFF5F6672),
                         fontSize = 12.sp,
                     )
@@ -915,10 +915,10 @@ private fun QrLoginCard(
         }
 
         val statusCaption = when (qrStatus) {
-            "scanned" -> "请在红果短剧 App 中确认登录"
-            "expired" -> "二维码已过期，请点击刷新"
-            "ready" -> "二维码有效，请使用红果短剧 App 扫描"
-            else -> "正在连接红果登录服务…"
+            "scanned" -> "Vui lòng xác nhận đăng nhập trên app Hồng Quả"
+            "expired" -> "Mã QR đã hết hạn, nhấn để làm mới"
+            "ready" -> "Mã QR sẵn sàng, dùng app Hồng Quả để quét"
+            else -> "Đang kết nối máy chủ đăng nhập…"
         }
         Text(
             statusCaption,
@@ -930,9 +930,9 @@ private fun QrLoginCard(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            GlassButton("刷新二维码", Modifier.weight(1f).heightIn(min = 44.dp), ButtonTone.Glass, ButtonSize.Small, icon = Icons.Filled.Refresh, onClick = onRefresh)
+            GlassButton("Làm mới QR", Modifier.weight(1f).heightIn(min = 44.dp), ButtonTone.Glass, ButtonSize.Small, icon = Icons.Filled.Refresh, onClick = onRefresh)
             GlassButton(
-                if (savingQr) "保存中…" else "保存二维码",
+                if (savingQr) "Đang lưu…" else "Lưu mã QR",
                 Modifier.weight(1f).heightIn(min = 44.dp),
                 size = ButtonSize.Small,
                 icon = Icons.Outlined.Download,
@@ -944,7 +944,7 @@ private fun QrLoginCard(
 
         if (qrBitmap != null) {
             GlassButton(
-                if (verifyingNow) "正在核验登录状态…" else "我已扫码确认，立即检查登录状态",
+                if (verifyingNow) "Đang kiểm tra trạng thái…" else "Tôi đã quét & xác nhận, kiểm tra ngay",
                 Modifier.fillMaxWidth().heightIn(min = 42.dp),
                 ButtonTone.Glass,
                 ButtonSize.Small,

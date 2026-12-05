@@ -123,7 +123,7 @@ private object ActorRanking {
             loadedPluginId = pid
             loadedAt = SystemClock.elapsedRealtime()
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { if (gen == loadGen) error = e.message ?: "榜单加载失败" }
+        catch (e: Exception) { if (gen == loadGen) error = e.message ?: "Tải BXH thất bại" }
         finally { if (gen == loadGen) busy = false }
     }
 }
@@ -135,7 +135,7 @@ internal fun actorRoute(actor: HGCelebrity) = "actor/${Uri.encode(actor.id)}?nam
 @Composable
 fun ActorRankScreen(onBack: () -> Unit) {
     val list = rememberLazyListState()
-    SubPage("剧星榜", onBack, { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 4 }, under = false) {
+    SubPage("BXH Diễn viên", onBack, { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 4 }, under = false) {
         ActorRankList(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp, list)
     }
 }
@@ -149,7 +149,7 @@ fun ActorRankList(bottomPadding: Dp = 24.dp, state: LazyListState = rememberLazy
     val plugins = store.availablePlugins()
     val resolvedPid = store.resolvedPluginId()
     val open = { a: HGRankedActor ->
-        val role = listOf("剧星榜 No.${a.rank}", a.score).filter(String::isNotEmpty).joinToString(" · ")
+        val role = listOf("BXH Diễn viên #${a.rank}", a.score).filter(String::isNotEmpty).joinToString(" · ")
         navigate(actorRoute(HGCelebrity(a.id, a.name, a.avatar, role, a.intro, pluginId = store.loadedPluginId ?: resolvedPid)))
     }
     LaunchedEffect(preferredPluginId, resolvedPid) {
@@ -167,8 +167,8 @@ fun ActorRankList(bottomPadding: Dp = 24.dp, state: LazyListState = rememberLazy
     }
     if (plugins.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 56.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            EmptyState("暂无演员榜插件", note = "安装支持演员榜（peopleRank）的插件后即可查看剧星榜。", icon = Icons.Rounded.PersonOff)
-            GlassButton("前往插件管理") { navigate("plugins") }
+            EmptyState("Chưa có plugin BXH diễn viên", note = "Cài plugin hỗ trợ (peopleRank) để xem BXH.", icon = Icons.Rounded.PersonOff)
+            GlassButton("Quản lý Plugin") { navigate("plugins") }
         }
         return
     }
@@ -186,8 +186,8 @@ fun ActorRankList(bottomPadding: Dp = 24.dp, state: LazyListState = rememberLazy
             item("title", "title") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Stars, null, tint = IdjThemeColors.text)
-                    Text("剧星榜", Modifier.weight(1f).padding(start = 6.dp).semantics { heading() }, color = IdjThemeColors.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    if (store.date.isNotBlank()) Text("统计截至 ${store.date}", color = IdjThemeColors.secondary, fontSize = 12.sp)
+                    Text("BXH Diễn viên", Modifier.weight(1f).padding(start = 6.dp).semantics { heading() }, color = IdjThemeColors.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    if (store.date.isNotBlank()) Text("Cập nhật ${store.date}", color = IdjThemeColors.secondary, fontSize = 12.sp)
                 }
             }
             if (plugins.size > 1) item("plugins", "plugins") {
@@ -222,12 +222,12 @@ fun ActorRankList(bottomPadding: Dp = 24.dp, state: LazyListState = rememberLazy
                 val retry: () -> Unit = { scope.launch { store.load(refresh = store.actors.isEmpty() || !store.more) } }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     when {
-                        error != null && store.actors.isEmpty() -> ErrorState("加载失败", note = error, onRetry = retry)
-                        error != null -> GlassTextButton("$error · 重试", onClick = retry)
+                        error != null && store.actors.isEmpty() -> ErrorState("Tải thất bại", note = error, onRetry = retry)
+                        error != null -> GlassTextButton("$error · Thử lại", onClick = retry)
                         store.busy -> if (shown.isNotEmpty()) GlassSpinner(Modifier.padding(8.dp), 24.dp)
                         store.more -> LaunchedEffect(store.actors.size) { scope.launch { store.load() } }
-                        shown.isEmpty() -> EmptyState("暂无榜单数据", icon = Icons.Rounded.PersonOff)
-                        else -> Text("已经到底了", color = IdjThemeColors.secondary, fontSize = 12.sp, modifier = Modifier.padding(8.dp))
+                        shown.isEmpty() -> EmptyState("Chưa có dữ liệu BXH", icon = Icons.Rounded.PersonOff)
+                        else -> Text("Đã đến cuối danh sách", color = IdjThemeColors.secondary, fontSize = 12.sp, modifier = Modifier.padding(8.dp))
                     }
                 }
             }
@@ -259,7 +259,7 @@ private fun PodiumCell(a: HGRankedActor, place: Int, modifier: Modifier, open: (
     val fill = remember(tint, glass) { Brush.verticalGradient(listOf(tint.copy(alpha = .22f), glass)) }
     val src = remember { MutableInteractionSource() }
     Column(modifier.pressScale(src).clip(shape).background(fill)
-        .border(1.dp, tint.copy(alpha = .35f), shape).clickable(src, null, onClickLabel = "第${place}名，${a.name}", role = Role.Button) { open(a) }
+        .border(1.dp, tint.copy(alpha = .35f), shape).clickable(src, null, onClickLabel = "Hạng ${place}, ${a.name}", role = Role.Button) { open(a) }
         .padding(vertical = 12.dp, horizontal = 4.dp).padding(top = if (place == 1) 0.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(contentAlignment = Alignment.TopCenter) {
@@ -294,7 +294,7 @@ private fun RankRow(a: HGRankedActor, rank: Int, open: (HGRankedActor) -> Unit) 
                 Text(a.name, Modifier.weight(1f, fill = false), color = c.text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (a.gender != ActorGender.All) {
                     val tint = if (a.gender == ActorGender.Female) Color(0xFFE75C94) else c.accent
-                    Text(if (a.gender == ActorGender.Female) "女" else "男", Modifier.background(tint.copy(.2f), CircleShape).padding(horizontal = 5.dp), color = tint, fontSize = 11.sp)
+                    Text(if (a.gender == ActorGender.Female) "Nữ" else "Nam", Modifier.background(tint.copy(.2f), CircleShape).padding(horizontal = 5.dp), color = tint, fontSize = 11.sp)
                 }
                 ChangeBadge(a)
             }

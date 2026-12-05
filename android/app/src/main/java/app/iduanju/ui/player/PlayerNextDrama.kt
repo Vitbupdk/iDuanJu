@@ -49,11 +49,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** One 播完连刷推荐 candidate. [tier] 1 = next season, 2 = same category / tag match, 3 = hot feed. */
 data class NextDramaPick(val series: HGSeries, val tier: Int) {
-    val reason: String get() = when (tier) { 1 -> "下一季"; 2 -> "同类推荐"; else -> "热播推荐" }
-    /** "共 80 集 · 1.2 亿热度" */
+    val reason: String get() = when (tier) { 1 -> "Phần tiếp"; 2 -> "Cùng thể loại"; else -> "Đề xuất hot" }
+    /** "80 tập · 1.2 亿 độ hot" */
     val meta: String get() = listOfNotNull(
-        series.episodeCount.takeIf { it > 0 }?.let { "共 $it 集" },
-        series.playCount.takeIf { it > 0 }?.let { DS.count(it) + "热度" },
+        series.episodeCount.takeIf { it > 0 }?.let { "$it tập" },
+        series.playCount.takeIf { it > 0 }?.let { DS.count(it) + " độ hot" },
     ).joinToString(" · ")
 }
 
@@ -206,9 +206,9 @@ internal fun NextDramaCountdownCard(
             Column(Modifier.weight(1f)) {
                 Text(
                     when {
-                        pick == null -> "正在挑选下一部…"
-                        paused -> "推荐新剧 · ${pick.reason} · 已暂停"
-                        else -> "推荐新剧 · ${pick.reason} · ${secondsLeft} 秒后播放"
+                        pick == null -> "Đang chọn phim tiếp theo…"
+                        paused -> "Đề xuất · ${pick.reason} · Đã tạm dừng"
+                        else -> "Đề xuất · ${pick.reason} · Phát sau ${secondsLeft}s"
                     },
                     color = pc.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -238,22 +238,22 @@ internal fun NextDramaCountdownCard(
                     if (f > 0f) drawRect(pc.accent, size = androidx.compose.ui.geometry.Size(size.width * f, size.height))
                 }
                 .border(1.dp, pc.accent.copy(0.7f), CircleShape)
-                .pressClick(0.96f, enabled = pick != null, label = "立即播放", onClick = onPlay),
+                .pressClick(0.96f, enabled = pick != null, label = "Phát ngay", onClick = onPlay),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("立即播放", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Phát ngay", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(Modifier.heightIn(min = 40.dp).glassPill(CircleShape, dark = true)
-                .pressClick(0.94f, enabled = !loading, label = "换一部", onClick = onSwap).padding(horizontal = 14.dp),
+                .pressClick(0.94f, enabled = !loading, label = "Đổi phim", onClick = onSwap).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Refresh, null, tint = Color.White.copy(if (loading) 0.4f else 1f), modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("换一部", color = Color.White.copy(if (loading) 0.4f else 0.92f), fontSize = 13.sp)
+                Text("Đổi phim", color = Color.White.copy(if (loading) 0.4f else 0.92f), fontSize = 13.sp)
             }
-            Box(Modifier.heightIn(min = 40.dp).clip(CircleShape).pressClick(0.94f, label = "取消", onClick = onCancel).padding(horizontal = 12.dp),
+            Box(Modifier.heightIn(min = 40.dp).clip(CircleShape).pressClick(0.94f, label = "Hủy", onClick = onCancel).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center) {
-                Text("取消", color = Color.White.copy(0.7f), fontSize = 13.sp)
+                Text("Hủy", color = Color.White.copy(0.7f), fontSize = 13.sp)
             }
         }
     }
@@ -272,7 +272,7 @@ internal fun NextDramaSwitchPreview(pick: NextDramaPick, armed: Boolean, modifie
                 Modifier.width(132.dp).aspectRatio(0.72f).shadow(18.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)),
                 contentScale = ContentScale.Crop)
             Spacer(Modifier.height(18.dp))
-            Text("推荐新剧 · 《${pick.series.title}》", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+            Text("Đề xuất phim · «${pick.series.title}»", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             val sub = listOf(pick.reason, pick.meta).filter { it.isNotEmpty() }.joinToString(" · ")
             Text(sub, color = Color.White.copy(0.7f), fontSize = 13.sp, maxLines = 1,
@@ -282,7 +282,7 @@ internal fun NextDramaSwitchPreview(pick: NextDramaPick, armed: Boolean, modifie
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.KeyboardArrowUp, null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(if (armed) "松手立即播放" else "上滑连刷下一部",
+                Text(if (armed) "Thả tay để phát ngay" else "Vuốt lên xem phim tiếp",
                     color = Color.White, fontSize = 13.sp, fontWeight = if (armed) FontWeight.SemiBold else FontWeight.Normal)
             }
         }

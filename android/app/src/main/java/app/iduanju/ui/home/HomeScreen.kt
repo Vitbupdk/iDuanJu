@@ -128,13 +128,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Mirrors iOS HomeSource / HomeTab (HomeView.swift). */
-enum class HomeSource(val label: String) { hongguo("红果"), huangguo("黄果"), ai("AI剧"), channels("频道"), manga("漫画"), novel("小说") }
+enum class HomeSource(val label: String) { hongguo("Hồng Quả"), huangguo("Hoàng Quả"), ai("Phim AI"), channels("Kênh"), manga("Truyện tranh"), novel("Tiểu thuyết") }
 
 sealed class HomeTab(val subLabel: String) {
     data class Hongguo(val g: HGRankGenre) : HomeTab(
-        when (g) { HGRankGenre.all -> "全部榜单"; HGRankGenre.ai -> "红果 AI剧"; else -> g.label }
+        when (g) { HGRankGenre.all -> "Tất cả BXH"; HGRankGenre.ai -> "Hồng Quả AI"; else -> g.label }
     )
-    data object ActorRank : HomeTab("剧星榜")
+    data object ActorRank : HomeTab("BXH Diễn viên")
 }
 
 fun HomeSource.subs(): List<HomeTab> = when (this) {
@@ -152,7 +152,7 @@ sealed interface BoardSpec {
 
     data class Hongguo(val genre: HGRankGenre, val sub: HGRankSub) : BoardSpec {
         override val id get() = "hg-${genre.name}-${sub.name}"
-        override val title get() = (if (genre == HGRankGenre.all) "" else genre.label) + sub.label + "榜"
+        override val title get() = "BXH " + sub.label + if (genre == HGRankGenre.all) "" else " (${genre.label})"
         override val isRank get() = true
         override val route get() = "board/${genre.name}/${sub.name}"
         override fun fetch(page: Int, offset: Int, sessionId: String?, seenIds: List<String>) =
@@ -204,7 +204,7 @@ object BoardCache {
                 val r = withContext(Dispatchers.IO) { b.fetch(page = 1).items }
                 items[b.id] = r.distinctBy { it.seriesId }; failed.remove(b.id)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
-            } catch (e: Exception) { failed[b.id] = e.message ?: "加载失败"; android.util.Log.w("IDJ", "board ${b.id} failed: $e") }
+            } catch (e: Exception) { failed[b.id] = e.message ?: "Tải thất bại"; android.util.Log.w("IDJ", "board ${b.id} failed: $e") }
             finally { synchronized(loading) { loading.remove(b.id) } }
         }
     }
@@ -212,25 +212,25 @@ object BoardCache {
 
 object HomeFmt {
     fun count(n: Long): String = when {
-        n >= 100_000_000 -> String.format("%.1f亿", n / 100_000_000.0)
-        n >= 10_000 -> String.format("%.1f万", n / 10_000.0)
+        n >= 100_000_000 -> String.format("%.1f ức", n / 100_000_000.0)
+        n >= 10_000 -> String.format("%.1f vạn", n / 10_000.0)
         else -> n.toString()
     }
     fun metaLine(s: HGSeries): String = when {
-        s.episodeCount > 0 && s.playCount > 0 -> "${s.episodeCount}集 · ${count(s.playCount)}热度"
-        s.episodeCount > 0 -> "${s.episodeCount}集"
-        s.playCount > 0 -> count(s.playCount) + "热度"
+        s.episodeCount > 0 && s.playCount > 0 -> "${s.episodeCount} tập · ${count(s.playCount)} nhiệt"
+        s.episodeCount > 0 -> "${s.episodeCount} tập"
+        s.playCount > 0 -> count(s.playCount) + " nhiệt"
         else -> s.subtitle ?: ""
     }
     fun meta(s: HGSeries): String {
         val genres = s.tags.take(2).joinToString(" · ")
-        val parts = listOfNotNull(genres.ifEmpty { null }, if (s.episodeCount > 0) "${s.episodeCount}集" else null)
+        val parts = listOfNotNull(genres.ifEmpty { null }, if (s.episodeCount > 0) "${s.episodeCount} tập" else null)
         return if (parts.isEmpty()) metaLine(s) else parts.joinToString(" · ")
     }
     /** Only 「更新至N集 / 全N集」. */
     fun progress(s: HGSeries): String? {
         s.subtitle?.let { if (it.contains("更新至") || it.startsWith("全")) return it }
-        return if (s.episodeCount > 0) "全${s.episodeCount}集" else null
+        return if (s.episodeCount > 0) "Trọn bộ ${s.episodeCount} tập" else null
     }
 }
 
@@ -365,11 +365,11 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
             if (!immersive) Column(Modifier.dsPinned(pinned, haze).padding(top = 6.dp)) {
                 val selectedPage = pager.currentPage.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
                 val hasCustomChannels = allManageable.size > 7 || allManageable.size > pages.size || settings.homeFolders.isNotEmpty()
-                val channelBtnLabel = if (hasCustomChannels) "频道 · ${allManageable.size}" else "频道"
+                val channelBtnLabel = if (hasCustomChannels) "Kênh · ${allManageable.size}" else "Kênh"
                 val selectFolderAction: (app.iduanju.data.HomeFolder, List<HomePageRef>) -> Unit = { f, members ->
                     if (f.locked && f.id !in settings.unlockedFolderIds) {
                         settings.markFolderUnlocked(f.id, true)
-                        homeToast = "已解锁「${f.name}」文件夹"
+                        homeToast = "Đã mở khóa thư mục «${f.name}»"
                     }
                     if (members.any { it.key == current.key }) {
                         editingFolder = f
@@ -409,7 +409,7 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                         Row(
                             Modifier.height(38.dp)
                                 .ymControlSurface(CircleShape, floating = true)
-                                .testTag("home.filter").pressClick(label = "筛选与全部频道") { HomeChannelSheetOpen.value = true }
+                                .testTag("home.filter").pressClick(label = "Lọc & Tất cả kênh") { HomeChannelSheetOpen.value = true }
                                 .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -450,7 +450,7 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                                 )
                                 .ymControlSurface(CircleShape, floating = true)
                                 .testTag("home.search")
-                                .pressClick(0.98f, label = "搜索") {
+                                .pressClick(0.98f, label = "Tìm kiếm") {
                                     activeFolderEntry?.let { SearchFolderJump.folderId = it.folder.id }
                                     onSearch()
                                 }
@@ -460,7 +460,7 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                             Icon(Icons.Filled.Search, null, tint = c.secondary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                activeFolderEntry?.let { "在「${it.folder.name}」${it.members.size} 个片源中搜索" } ?: "搜索你想看的作品",
+                                activeFolderEntry?.let { "Tìm trong «${it.folder.name}» (${it.members.size} nguồn)" } ?: "Tìm phim bạn muốn xem",
                                 color = c.secondary,
                                 fontSize = 14.5.sp,
                                 maxLines = 1,
@@ -472,7 +472,7 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                                 .height(42.dp)
                                 .ymControlSurface(CircleShape, floating = true)
                                 .testTag("home.filter")
-                                .pressClick(label = "筛选与全部频道") { HomeChannelSheetOpen.value = true }
+                                .pressClick(label = "Lọc & Tất cả kênh") { HomeChannelSheetOpen.value = true }
                                 .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -521,12 +521,12 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                         onSave = { updated ->
                             settings.updateFolder(updated)
                             editingFolder = null
-                            homeToast = "已保存「${updated.name}」文件夹"
+                            homeToast = "Đã lưu thư mục «${updated.name}»"
                         },
                         onDissolve = {
                             settings.dissolveFolder(f.id)
                             editingFolder = null
-                            homeToast = "已解散「${f.name}」文件夹"
+                            homeToast = "Đã giải tán thư mục «${f.name}»"
                         },
                     )
                 }
@@ -546,25 +546,25 @@ fun HomeScreen(onOpenDetail: (String) -> Unit, onSearch: () -> Unit = {}, onPlay
                             )
                             showCreateFolder = false
                             createFolderSeedKey = null
-                            homeToast = "已新建「${nf.name}」文件夹"
+                            homeToast = "Đã tạo thư mục «${nf.name}»"
                         },
                     )
                 }
                 renamingPage?.let { rp ->
                     var draft by remember(rp.key) { mutableStateOf(settings.homeAliases[rp.key] ?: rp.rawLabel) }
-                    GlassDialog({ renamingPage = null }, title = "修改顶栏短别名") {
-                        Text("修改顶栏短别名", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    GlassDialog({ renamingPage = null }, title = "Đổi tên rút gọn") {
+                        Text("Đổi tên rút gọn", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
-                        Text("原名：${rp.rawLabel}（留空可恢复原名）", color = c.secondary, fontSize = 12.5.sp)
+                        Text("Tên gốc: ${rp.rawLabel} (để trống để khôi phục)", color = c.secondary, fontSize = 12.5.sp)
                         Spacer(Modifier.height(10.dp))
-                        GlassTextField(draft, { draft = it }, placeholder = "输入顶栏短别名…")
+                        GlassTextField(draft, { draft = it }, placeholder = "Nhập tên hiển thị…")
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            GlassButton("恢复原名", Modifier.weight(1f), ButtonTone.Glass) {
+                            GlassButton("Khôi phục gốc", Modifier.weight(1f), ButtonTone.Glass) {
                                 settings.setSourceAlias(rp.key, null)
                                 renamingPage = null
                             }
-                            GlassButton("保存", Modifier.weight(1f), ButtonTone.Tinted) {
+                            GlassButton("Lưu", Modifier.weight(1f), ButtonTone.Tinted) {
                                 settings.setSourceAlias(rp.key, draft)
                                 renamingPage = null
                             }
@@ -644,22 +644,22 @@ private fun HomePluginsEmptyPage() {
     Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EmptyState(
-                "暂未安装片源插件",
-                note = "App 保持纯净，不内置第三方片源与插件。请前往「我的 → 插件」导入 .idjplugin 插件包或添加订阅，也可向右滑动使用频道、漫画与小说。",
+                "Chưa cài plugin nguồn phim",
+                note = "Ứng dụng không tích hợp sẵn nguồn bên thứ ba. Vào «Tôi → Plugin» để nhập gói .idjplugin hoặc thêm nguồn đăng ký, hoặc vuốt phải dùng Kênh, Truyện.",
                 icon = Icons.Filled.FilterList,
             )
-            GlassButton("前往安装插件") { go("plugins") }
+            GlassButton("Đi cài đặt Plugin") { go("plugins") }
             Row(
                 Modifier
                     .clip(CircleShape)
                     .background(c.accentSoft)
-                    .pressClick(label = "从备份还原") { go("webdav") }
+                    .pressClick(label = "Khôi phục từ sao lưu") { go("webdav") }
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(Icons.Rounded.Download, null, tint = c.accent, modifier = Modifier.size(16.dp))
-                Text("从 PC / 手机备份还原 (.idjbackup)", color = c.accent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                Text("Khôi phục sao lưu PC / Điện thoại (.idjbackup)", color = c.accent, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -676,19 +676,19 @@ private fun MobileOnboardingSheet(
     val c = IdjThemeColors
     val items = remember {
         listOf(
-            Triple(Icons.Rounded.Add, "零内置纯净空壳", "不内置任何第三方源，支持导入 .idjplugin 沙箱插件、订阅链接与苹果 CMS 采集站。"),
-            Triple(Icons.Rounded.Refresh, "与 PC / iOS 100% 备份互通", "支持导出或导入 .idjbackup 备份与 WebDAV 双向同步，一键复刻片源、进度与音乐库。"),
-            Triple(Icons.Rounded.DragHandle, "频道拖动排序与收起", "点击首页右上角「频道」，长按行或直接按住右侧 ≡ 拖动排序、收起不常用频道。"),
-            Triple(Icons.Rounded.Tune, "全局播放偏好与影音体验", "可在设置中固定默认倍速与弹幕外观，同时畅享漫画、小说与译梦聚合音乐。"),
+            Triple(Icons.Rounded.Add, "Ứng dụng sạch, không sẵn nguồn", "Không cài sẵn nguồn ngoài; hỗ trợ nhập plugin .idjplugin, URL đăng ký và nguồn CMS."),
+            Triple(Icons.Rounded.Refresh, "Đồng bộ 100% với PC / iOS", "Hỗ trợ xuất/nhập tệp .idjbackup và đồng bộ WebDAV hai chiều cho nguồn phim, tiến độ & nhạc."),
+            Triple(Icons.Rounded.DragHandle, "Sắp xếp & ẩn kênh trên trang chủ", "Nhấn «Kênh» ở góc trên phải để kéo sắp xếp hoặc thu gọn các kênh ít dùng."),
+            Triple(Icons.Rounded.Tune, "Tùy chỉnh phát toàn cục", "Cố định tốc độ mặc định, giao diện bình luận chạy, kèm đọc truyện và nghe nhạc."),
         )
     }
-    GlassBottomSheet(onDismiss, title = "欢迎使用 i短剧", doneText = "跳过", scroll = true) {
+    GlassBottomSheet(onDismiss, title = "Chào mừng đến iDuanJu VN", doneText = "Bỏ qua", scroll = true) {
         Column(
             Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "几步接入你的插件订阅，或直接导入 PC / 手机端备份文件即可开始追剧听歌。",
+                "Thêm plugin/nguồn đăng ký hoặc khôi phục từ bản sao lưu PC / điện thoại để bắt đầu xem phim.",
                 color = c.secondary,
                 fontSize = 13.5.sp,
                 lineHeight = 20.sp,
@@ -717,7 +717,7 @@ private fun MobileOnboardingSheet(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            GlassButton("去导入插件 / 订阅", Modifier.fillMaxWidth()) { onGoPlugins() }
+            GlassButton("Đi nhập Plugin / Đăng ký", Modifier.fillMaxWidth()) { onGoPlugins() }
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -725,22 +725,22 @@ private fun MobileOnboardingSheet(
                     .clip(CircleShape)
                     .background(c.surface)
                     .border(0.75.dp, c.hairline, CircleShape)
-                    .pressClick(label = "从备份还原") { onGoBackup() },
+                    .pressClick(label = "Khôi phục từ sao lưu") { onGoBackup() },
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Download, null, tint = c.text, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("从 PC / 手机备份还原 (.idjbackup)", color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Khôi phục từ PC / Điện thoại (.idjbackup)", color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .pressClick(label = "先自己逛逛") { onDismiss() }
+                    .pressClick(label = "Tự khám phá trước") { onDismiss() }
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Text("先自己逛逛", color = c.secondary, fontSize = 13.5.sp)
+                Text("Tự khám phá trước", color = c.secondary, fontSize = 13.5.sp)
             }
         }
     }
@@ -750,7 +750,7 @@ private fun MobileOnboardingSheet(
 @Composable
 private fun AiPage(onOpen: (String) -> Unit) {
     if (!IdjApp.instance.cms.adultUnlocked) { FeedPage(HomeSource.ai, onOpen); return }
-    val aiTabs = remember { listOf("红果 AI剧", "黄果 AI 站") }
+    val aiTabs = remember { listOf("Hồng Quả AI", "Hoàng Quả AI") }
     val sel = (HomeSubSel.map[HomeSource.ai.label] ?: 0).coerceIn(0, 1)
     val metrics = LocalLayoutMetrics.current
     val reduceMotion = LocalReduceMotion.current

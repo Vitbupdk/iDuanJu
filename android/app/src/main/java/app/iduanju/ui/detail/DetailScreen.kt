@@ -162,7 +162,7 @@ fun DetailScreen(seriesId: String, onBack: () -> Unit, onPlay: (String, Int) -> 
             throw e
         } catch (e: Exception) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            err = e.message ?: "加载失败"
+            err = e.message ?: "Tải thất bại"
         }
     }
     val metrics = LocalLayoutMetrics.current
@@ -233,10 +233,10 @@ fun DetailScreen(seriesId: String, onBack: () -> Unit, onPlay: (String, Int) -> 
         onPlay(s, ep)
     }
     val playTitle = when {
-        live -> "观看直播"
-        resume == null -> "开始播放"
-        eps.size <= 1 -> "继续播放 " + clockText(resume.seconds)
-        else -> "继续第 ${resumeEp?.ep ?: resume.episodeNumber} 集"
+        live -> "Xem trực tiếp"
+        resume == null -> "Bắt đầu phát"
+        eps.size <= 1 -> "Tiếp tục " + clockText(resume.seconds)
+        else -> "Tiếp tập ${resumeEp?.ep ?: resume.episodeNumber}"
     }
     val resumeFraction = if (resume != null && !live) resume.fraction else 0f
 
@@ -495,7 +495,7 @@ fun DetailScreen(seriesId: String, onBack: () -> Unit, onPlay: (String, Int) -> 
                 leading = {
                     val onHero = !(pinned || isTabletLayout)
                     GlassIconButton(
-                        Icons.AutoMirrored.Rounded.ArrowBackIos, "返回",
+                        Icons.AutoMirrored.Rounded.ArrowBackIos, "Quay lại",
                         backdrop = null, size = 36.dp, iconSize = 18.dp,
                         dark = if (onHero) true else c.dark, fallbackAlpha = if (onHero) 0.34f else 0.72f,
                         onClick = onBack,
@@ -533,15 +533,15 @@ fun DetailScreen(seriesId: String, onBack: () -> Unit, onPlay: (String, Int) -> 
         val cells = remember(ranges, g, picker.reversed) { ranges.getOrNull(g)?.toList().orEmpty().let { if (picker.reversed) it.reversed() else it } }
         GlassBottomSheet(
             onDismissRequest = { episodeDrawerOpen = false },
-            title = "全部选集（${eps.size}）",
-            doneText = "完成",
+            title = "Tất cả tập (${eps.size})",
+            doneText = "Xong",
             scroll = true,
         ) {
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (dd.lines.size > 1) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(dd.lines, key = { i, l -> "$i:${l.id}" }) { i, l ->
-                            ToneChip(l.name.ifBlank { "线路 ${i + 1}" }, i == lineIndex, count = l.episodes.size, enabled = l.episodes.isNotEmpty()) { selectLine(i) }
+                            ToneChip(l.name.ifBlank { "Nguồn ${i + 1}" }, i == lineIndex, count = l.episodes.size, enabled = l.episodes.isNotEmpty()) { selectLine(i) }
                         }
                     }
                 }
@@ -557,7 +557,7 @@ fun DetailScreen(seriesId: String, onBack: () -> Unit, onPlay: (String, Int) -> 
                         Spacer(Modifier.weight(1f))
                     }
                     Spacer(Modifier.width(8.dp))
-                    MoreLink(if (picker.reversed) "倒序" else "正序", Icons.Rounded.SwapVert) { picker.reversed = !picker.reversed }
+                    MoreLink(if (picker.reversed) "Ngược" else "Xuôi", Icons.Rounded.SwapVert) { picker.reversed = !picker.reversed }
                 }
                 EpisodeRows(
                     episodes = eps,
@@ -786,7 +786,7 @@ private fun InlineStatsRow(d: HGSeriesDetail, modifier: Modifier = Modifier) {
         }
         if (d.favoriteCount > 0) {
             if (d.rating > 0 || d.hotText.isNotEmpty()) Text("·", color = c.tertiary, fontSize = 12.sp)
-            Text("${DS.count(d.favoriteCount)} 收藏", color = c.secondary, fontSize = 12.5.sp)
+            Text("${DS.count(d.favoriteCount)} yêu thích", color = c.secondary, fontSize = 12.5.sp)
         }
     }
 }
@@ -811,7 +811,7 @@ private fun Heart(sid: String, d: HGSeriesDetail, size: Dp, floating: Boolean = 
                     Modifier.ymControlSurface(CircleShape, floating = floating)
                 },
             )
-            .pressClick(label = if (fav) "取消收藏" else "收藏") {
+            .pressClick(label = if (fav) "Bỏ thích" else "Yêu thích") {
                 haptics.tick()
                 lib.toggleFavorite(sid, d.title, d.cover)
             },
@@ -839,7 +839,7 @@ private fun SourceBadgePill(source: String, switchable: Boolean, onSwitch: () ->
             .clip(CircleShape)
             .background(c.accentSoft)
             .border(0.6.dp, c.accent.copy(alpha = 0.35f), CircleShape)
-            .pressClick(label = "$source，点击换源", onClick = onSwitch)
+            .pressClick(label = "$source, chạm để đổi nguồn", onClick = onSwitch)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -857,7 +857,7 @@ private fun SwitchSourceButton(size: Dp, floating: Boolean = false, onClick: () 
     Box(
         Modifier.size(size)
             .ymControlSurface(CircleShape, floating = floating)
-            .pressClick(label = "换源") {
+            .pressClick(label = "Đổi nguồn") {
                 haptics.tick()
                 onClick()
             },
@@ -874,13 +874,13 @@ private fun ShareButton(title: String, size: Dp) {
     Box(
         Modifier.size(size)
             .ymControlSurface(CircleShape, floating = false)
-            .pressClick(label = "分享") {
+            .pressClick(label = "Chia sẻ") {
                 if (title.isNotBlank()) {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, title)
                     }
-                    runCatching { ctx.startActivity(Intent.createChooser(intent, "分享剧名")) }
+                    runCatching { ctx.startActivity(Intent.createChooser(intent, "Chia sẻ tên phim")) }
                 }
             },
         contentAlignment = Alignment.Center,
@@ -979,7 +979,7 @@ private fun TabletPortraitHero(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("主演", color = c.secondary, fontSize = 12.sp)
+                            Text("Diễn viên", color = c.secondary, fontSize = 12.sp)
                             actors.take(6).forEach { actorName ->
                                 Box(
                                     Modifier.height(26.dp).clip(CircleShape).background(c.glass).border(0.6.dp, c.hairline, CircleShape)
@@ -1082,7 +1082,7 @@ private fun DetailBody(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                item { Text("主演", color = c.secondary, fontSize = 12.sp) }
+                item { Text("Diễn viên", color = c.secondary, fontSize = 12.sp) }
                 items(actors, key = { it }) { actorName ->
                     Box(
                         Modifier.height(26.dp).clip(CircleShape).background(c.glass).border(0.6.dp, c.hairline, CircleShape)
@@ -1201,7 +1201,7 @@ private fun RichDetailBlocksSection(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(c.glass)
                                 .border(0.6.dp, c.hairline, RoundedCornerShape(12.dp))
-                                .pressClick(0.99f, label = block.caption ?: "查看大图") { lightboxUrl = block.url },
+                                .pressClick(0.99f, label = block.caption ?: "Xem ảnh lớn") { lightboxUrl = block.url },
                         ) {
                             val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }.coerceAtLeast(1)
                             val request = remember(context, block.url, widthPx) {
@@ -1304,7 +1304,7 @@ private fun RichDetailBlocksSection(
                 Box(
                     Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp).size(40.dp)
                         .clip(CircleShape).background(Color.Black.copy(0.62f))
-                        .pressClick(0.92f, label = "关闭预览") { lightboxUrl = null },
+                        .pressClick(0.92f, label = "Đóng xem trước") { lightboxUrl = null },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.Rounded.Close, null, tint = Color.White, modifier = Modifier.size(20.dp))
@@ -1344,14 +1344,14 @@ private fun EpisodeSection(
 ) {
     if (d.isLive) { ChannelSection(eps, sid, resume, picker, onPlay, inset, epCols); return }
     if (d.lines.size > 1) {
-        SectionHeader2("线路", "共 ${d.lines.size} 条", inset = inset, modifier = Modifier.padding(top = 20.dp))
+        SectionHeader2("Nguồn phát", "${d.lines.size} nguồn", inset = inset, modifier = Modifier.padding(top = 20.dp))
         LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = inset), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(d.lines, key = { i, l -> "$i:${l.id}" }) { i, l ->
-                ToneChip(l.name.ifBlank { "线路 ${i + 1}" }, i == lineIndex, count = l.episodes.size, enabled = l.episodes.isNotEmpty()) { onLine(i) }
+                ToneChip(l.name.ifBlank { "Nguồn ${i + 1}" }, i == lineIndex, count = l.episodes.size, enabled = l.episodes.isNotEmpty()) { onLine(i) }
             }
         }
     }
-    if (eps.isEmpty()) { EmptyState("暂无剧集", note = if (d.lines.size > 1) "可以换一条线路试试" else null); return }
+    if (eps.isEmpty()) { EmptyState("Chưa có tập nào", note = if (d.lines.size > 1) "Hãy thử chọn nguồn khác" else null); return }
     // Single-episode long video with a single line needs no `[ 1 ]` episode grid.
     if (eps.size <= 1 && d.lines.size <= 1) return
 
@@ -1362,15 +1362,15 @@ private fun EpisodeSection(
     val totalCount = if (textual) eps.size else maxOf(if (d.lines.size > 1) 0 else d.totalEps, eps.size)
 
     SectionHeader2(
-        title = "选集",
-        note = "共 $totalCount 集",
+        title = "Chọn tập",
+        note = "$totalCount tập",
         inset = inset,
         modifier = Modifier.padding(top = 20.dp),
     ) {
         if (usePreviewDrawer) {
-            MoreLink("全部选集", onClick = onOpenAllEpisodes)
+            MoreLink("Tất cả tập", onClick = onOpenAllEpisodes)
         } else if (eps.size > 1) {
-            MoreLink(if (picker.reversed) "倒序" else "正序", Icons.Rounded.SwapVert) { picker.reversed = !picker.reversed }
+            MoreLink(if (picker.reversed) "Ngược" else "Xuôi", Icons.Rounded.SwapVert) { picker.reversed = !picker.reversed }
         }
     }
 
@@ -1403,7 +1403,7 @@ private fun EpisodeSection(
 private fun ChannelSection(channels: List<HGEpisode>, sid: String, resume: WatchProgress?, picker: EpisodePickerState, onPlay: (String, Int) -> Unit, inset: Dp, epCols: Int) {
     val groups = remember(channels) { channels.mapNotNull { it.page?.takeIf { p -> p.isNotBlank() } }.distinct() }
     val group = picker.channelGroup?.takeIf { it in groups } ?: resume?.let { channels.getOrNull(it.episodeIndex)?.page } ?: groups.firstOrNull()
-    SectionHeader2("频道", "共 ${channels.size} 个", inset = inset, modifier = Modifier.padding(top = 20.dp))
+    SectionHeader2("Kênh", "${channels.size} kênh", inset = inset, modifier = Modifier.padding(top = 20.dp))
     if (groups.size > 1) LazyRow(Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = inset), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(groups, key = { it }) { name -> ToneChip(name, name == group, neutral = true, small = true) { picker.channelGroup = name } }
     }
@@ -1412,10 +1412,10 @@ private fun ChannelSection(channels: List<HGEpisode>, sid: String, resume: Watch
 }
 
 private fun episodeCountText(d: HGSeriesDetail): String = when {
-    d.isLive -> "${d.episodes.size} 个频道"
-    d.lines.size > 1 && d.episodes.size <= 1 -> "${d.lines.size} 条线路"
+    d.isLive -> "${d.episodes.size} kênh"
+    d.lines.size > 1 && d.episodes.size <= 1 -> "${d.lines.size} nguồn"
     d.episodes.size <= 1 && d.totalEps <= 1 -> ""
-    else -> "全 ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, d.episodes.size)} 集"
+    else -> "Trọn bộ ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, d.episodes.size)} tập"
 }
 
 private fun clockText(seconds: Double): String {
@@ -1429,11 +1429,11 @@ private fun Modifier.copyOnLongPress(text: String): Modifier {
     if (text.isEmpty()) return this
     val ctx = LocalContext.current
     val haptics = rememberHaptics()
-    return combinedClickable(remember { MutableInteractionSource() }, null, onLongClickLabel = "复制剧名", onLongClick = {
+    return combinedClickable(remember { MutableInteractionSource() }, null, onLongClickLabel = "Sao chép tên phim", onLongClick = {
         // 泛型 getSystemService(Class) 是 API 23 才有的，Android 5 上要用字符串版本
         (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)?.setPrimaryClip(android.content.ClipData.newPlainText("title", text))
         haptics.longPress()
-        GlassToast.show("已复制剧名")
+        GlassToast.show("Đã sao chép tên phim")
     }, onClick = {})
 }
 
@@ -1455,7 +1455,7 @@ private fun CastShelf(cast: List<app.iduanju.core.hongguo.HGCelebrity>, seriesId
     val go = app.iduanju.ui.LocalNavigate.current
     val ia = IdjApp.instance
     val fallbackPid = remember(seriesId) { app.iduanju.core.plugin.PluginVideo.pluginId(seriesId) }
-    SectionHeader2("演员", inset = inset, modifier = Modifier.padding(top = 24.dp))
+    SectionHeader2("Diễn viên", inset = inset, modifier = Modifier.padding(top = 24.dp))
     LazyRow(Modifier.padding(top = 12.dp), contentPadding = PaddingValues(horizontal = inset), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(cast, key = { i, p -> "$i:${p.id}" }) { _, p ->
             Column(
@@ -1518,7 +1518,7 @@ private fun Intro(
         )
         if (clamped || open) {
             Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(if (open) "收起" else "展开", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (open) "Thu gọn" else "Mở rộng", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Icon(
                     if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                     null,
@@ -1551,8 +1551,8 @@ private fun RelatedShelf(
     val c = IdjThemeColors
     val go = app.iduanju.ui.LocalNavigate.current
     val cardHeight = cardWidth * (4f / 3f)
-    SectionHeader2("系列", "共 ${items.size} 季", inset = inset, modifier = Modifier.padding(top = 24.dp)) {
-        MoreLink("搜全系列", Icons.Filled.Search) {
+    SectionHeader2("Loạt phim", "${items.size} phần", inset = inset, modifier = Modifier.padding(top = 24.dp)) {
+        MoreLink("Tìm cả loạt", Icons.Filled.Search) {
             val base = app.iduanju.core.hongguo.SeasonParser.parse(items.firstOrNull { it.seriesId == currentId }?.title ?: "").base
             if (base.isNotBlank()) go(actorSearchRoute(base, currentId))
         }
@@ -1564,12 +1564,12 @@ private fun RelatedShelf(
                 Box(Modifier.size(cardWidth, cardHeight).then(if (on) Modifier.border(2.dp, c.accent, RoundedCornerShape(16.dp)).padding(4.dp) else Modifier)) {
                     PosterArt(s.cover, Modifier.fillMaxSize(), corner = 12.dp)
                     if (on) Box(Modifier.padding(6.dp).height(18.dp).clip(RoundedCornerShape(5.dp)).background(c.accent).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
-                        Text("当前", color = c.onAccent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                        Text("Hiện tại", color = c.onAccent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Text(s.title, color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                 val seasonLabel = app.iduanju.core.hongguo.SeasonParser.label(s, items)
-                val sub = listOfNotNull(seasonLabel, if (s.episodeCount > 0) "${s.episodeCount} 集" else null).joinToString(" · ")
+                val sub = listOfNotNull(seasonLabel, if (s.episodeCount > 0) "${s.episodeCount} tập" else null).joinToString(" · ")
                 if (sub.isNotEmpty()) Text(sub, color = c.secondary, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             }
         }
@@ -1711,18 +1711,18 @@ private fun SwitchSourceSheet(
     }
 
     val subText = if (loading) {
-        "正在搜索其他片源（$searchedCount/${maxOf(sources.size, 1)}）…"
+        "Đang tìm nguồn khác ($searchedCount/${maxOf(sources.size, 1)})…"
     } else {
         buildString {
-            if (currentSourceName.isNotBlank()) append("当前：$currentSourceName · ")
-            append("找到 ${candidates.size} 个候选片源")
+            if (currentSourceName.isNotBlank()) append("Hiện tại: $currentSourceName · ")
+            append("Tìm thấy ${candidates.size} nguồn phù hợp")
         }
     }
 
     GlassBottomSheet(
         onDismissRequest = onDismiss,
-        title = "换源",
-        doneText = "关闭",
+        title = "Đổi nguồn",
+        doneText = "Đóng",
         scroll = true,
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1732,12 +1732,12 @@ private fun SwitchSourceSheet(
                 Box(Modifier.fillMaxWidth().padding(vertical = 36.dp), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         GlassSpinner(size = 24.dp, stroke = 2.4.dp)
-                        Text("正在并发搜索「$currentTitle」…", color = c.secondary, fontSize = 13.sp)
+                        Text("Đang tìm đồng thời «$currentTitle»…", color = c.secondary, fontSize = 13.sp)
                     }
                 }
             } else if (candidates.isEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
-                    Text("已搜索 ${sources.size} 个已启用片源，未找到「$currentTitle」的相关片源", color = c.secondary, fontSize = 13.sp)
+                    Text("Đã tìm ${sources.size} nguồn đang bật, không thấy «$currentTitle»", color = c.secondary, fontSize = 13.sp)
                 }
             } else {
                 candidates.forEach { cand ->
@@ -1768,20 +1768,20 @@ private fun SwitchSourceSheet(
                                         Modifier.height(20.dp).clip(CircleShape).background(c.accent).padding(horizontal = 7.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text("多 $extraEps 集", color = c.onAccent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                                        Text("Thêm $extraEps tập", color = c.onAccent, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                                     }
                                 } else if (cand.tier == 0) {
                                     Box(
                                         Modifier.height(20.dp).clip(CircleShape).background(c.glass).padding(horizontal = 6.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text("同名", color = c.secondary, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Cùng tên", color = c.secondary, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
                             Text(item.title, color = c.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val meta = listOfNotNull(
-                                if (item.episodeCount > 0) "共 ${item.episodeCount} 集" else null,
+                                if (item.episodeCount > 0) "${item.episodeCount} tập" else null,
                                 item.subtitle?.takeIf { it.isNotBlank() },
                                 item.author?.takeIf { it.isNotBlank() },
                             ).joinToString(" · ")

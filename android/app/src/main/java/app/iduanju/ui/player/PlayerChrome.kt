@@ -65,11 +65,11 @@ internal fun rememberEpisodeLabel(session: PlayerSession, startEp: Int): String 
         val safeEp = if (shifted) session.epIndex + 1 else (ep?.ep ?: startEp)
         when {
             d == null -> ""
-            session.queued -> "第 ${session.epIndex + 1} 章 · ${ep?.title.orEmpty()}"
-            ep == null -> "第 $startEp 集"
-            n <= 1 -> ep.title.ifBlank { "第 $safeEp 集" }
-            shifted -> "第 $safeEp 集 / 共 ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, n)} 集"
-            else -> "${EpisodeNames.full(ep)} / 共 ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, n)} 集"
+            session.queued -> "Chương ${session.epIndex + 1} · ${ep?.title.orEmpty()}"
+            ep == null -> "Tập $startEp"
+            n <= 1 -> ep.title.ifBlank { "Tập $safeEp" }
+            shifted -> "Tập $safeEp / ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, n)} tập"
+            else -> "${EpisodeNames.full(ep)} / ${maxOf(if (d.lines.size > 1) 0 else d.totalEps, n)} tập"
         }
     }
 }
@@ -95,7 +95,7 @@ internal fun TopBar(
     val nativeRange = if (session.nativeHdr) session.tags.range else null
     Column(modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = dims.pad).padding(top = if (dims.landscape) 12.dp else 6.dp).graphicsLayer { this.alpha = alpha() }) {
         Row(Modifier.fillMaxWidth().heightIn(min = dims.button), verticalAlignment = Alignment.CenterVertically) {
-            CircleBtn(Icons.AutoMirrored.Filled.ArrowBackIos, "返回", enabled, dims.button, dims.buttonIcon, onClick = onBack)
+            CircleBtn(Icons.AutoMirrored.Filled.ArrowBackIos, "Quay lại", enabled, dims.button, dims.buttonIcon, onClick = onBack)
             if (session.channelList) {
                 Spacer(Modifier.width(12.dp))
                 LiveHeading(session, dims, Modifier.weight(1f))
@@ -117,26 +117,26 @@ internal fun TopBar(
                 Spacer(Modifier.width(12.dp))
             } else Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(if (dims.tablet) 10.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircleBtn(Icons.Filled.PictureInPictureAlt, "画中画", enabled, dims.button, dims.buttonIcon, onClick = onPip)
+                CircleBtn(Icons.Filled.PictureInPictureAlt, "Hình trong hình", enabled, dims.button, dims.buttonIcon, onClick = onPip)
                 if (!session.queued) {
                     if (session.channelList) {
                         val tv = IdjApp.instance.tvbox
                         val name = session.episode?.title.orEmpty()
                         val fav = tv.isFavorite(name)
-                        CircleBtn(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, if (fav) "取消收藏频道" else "收藏频道", enabled && name.isNotEmpty(), dims.button, dims.buttonIcon,
+                        CircleBtn(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, if (fav) "Bỏ thích kênh" else "Thích kênh", enabled && name.isNotEmpty(), dims.button, dims.buttonIcon,
                             tint = if (fav) pc.accent else Color.White) {
                             tv.toggleFavorite(name)
-                            session.hint = if (fav) "已取消收藏" else "已收藏频道"
+                            session.hint = if (fav) "Đã bỏ thích" else "Đã thích kênh"
                         }
                     } else {
                         val fav = lib.isFavorite(session.seriesId)
-                        CircleBtn(if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (fav) "取消收藏" else "收藏", enabled, dims.button, dims.buttonIcon,
+                        CircleBtn(if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (fav) "Bỏ thích" else "Yêu thích", enabled, dims.button, dims.buttonIcon,
                             tint = if (fav) pc.favorite else Color.White) { d?.let { lib.toggleFavorite(session.seriesId, it.title, it.cover) } }
                     }
                 }
-                if (padSplit) CircleBtn(Icons.Filled.GridView, if (ui.padDrawerOpen) "收起选集" else "展开选集", enabled, dims.button, dims.buttonIcon,
+                if (padSplit) CircleBtn(Icons.Filled.GridView, if (ui.padDrawerOpen) "Ẩn danh sách tập" else "Mở danh sách tập", enabled, dims.button, dims.buttonIcon,
                     tint = if (ui.padDrawerOpen) pc.accent else Color.White) { ui.padDrawerOpen = !ui.padDrawerOpen }
-                CircleBtn(Icons.Filled.MoreHoriz, "更多", enabled, dims.button, dims.buttonIcon) { ui.toggle(PlayerPanel.More) }
+                CircleBtn(Icons.Filled.MoreHoriz, "Thêm", enabled, dims.button, dims.buttonIcon) { ui.toggle(PlayerPanel.More) }
             }
         }
         if (!dims.wide && !session.channelList) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
@@ -151,20 +151,20 @@ internal fun TopBar(
 internal fun CenterTransport(session: PlayerSession, dims: PlayerDimens, visible: Boolean, backdrop: GlassBackdropState?, modifier: Modifier) {
     AnimatedVisibility(visible, modifier, enter = Motion.modalEnter, exit = Motion.modalExit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (dims.tablet) 84.dp else 52.dp)) {
-            if (session.live) CircleBtn(Icons.Filled.SkipPrevious, "上一个频道", session.hasPrev, dims.side, dims.side * 0.52f) { session.prev() }
-            else CircleBtn(Icons.Filled.Replay10, "后退10秒", true, dims.side, dims.side * 0.52f) { session.seekBy(-10_000L) }
+            if (session.live) CircleBtn(Icons.Filled.SkipPrevious, "Kênh trước", session.hasPrev, dims.side, dims.side * 0.52f) { session.prev() }
+            else CircleBtn(Icons.Filled.Replay10, "Tua lùi 10s", true, dims.side, dims.side * 0.52f) { session.seekBy(-10_000L) }
             Box(
                 Modifier.size(dims.main)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.46f))
                     .border(0.6.dp, Color.White.copy(alpha = 0.10f), CircleShape)
-                    .pressClick(0.92f, label = if (session.playing) "暂停" else "播放") { session.togglePlay() },
+                    .pressClick(0.92f, label = if (session.playing) "Tạm dừng" else "Phát") { session.togglePlay() },
                 contentAlignment = Alignment.Center,
             ) {
                 Crossfade(session.playing, label = "pp") { p -> Icon(if (p) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(dims.main * 0.46f)) }
             }
-            if (session.live) CircleBtn(Icons.Filled.SkipNext, "下一个频道", session.hasNext, dims.side, dims.side * 0.52f) { session.next() }
-            else CircleBtn(Icons.Filled.Forward10, "前进10秒", true, dims.side, dims.side * 0.52f) { session.seekBy(10_000L) }
+            if (session.live) CircleBtn(Icons.Filled.SkipNext, "Kênh sau", session.hasNext, dims.side, dims.side * 0.52f) { session.next() }
+            else CircleBtn(Icons.Filled.Forward10, "Tua tới 10s", true, dims.side, dims.side * 0.52f) { session.seekBy(10_000L) }
         }
     }
 }
@@ -206,7 +206,7 @@ internal fun BottomConsole(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(36.dp).clip(CircleShape)
-                            .pressClick(0.88f, enabled = enabled, label = if (session.playing) "暂停" else "播放") {
+                            .pressClick(0.88f, enabled = enabled, label = if (session.playing) "Tạm dừng" else "Phát") {
                                 session.togglePlay()
                                 ui.showChrome = true
                             },
@@ -220,7 +220,7 @@ internal fun BottomConsole(
                     PlayerTimeBar(session.clock, dims.tablet, seekPreview, Modifier.weight(1f)) { if (!ui.locked) { session.seekTo(it); ui.showChrome = true } }
                     if (canToggleOrientation) {
                         Spacer(Modifier.width(if (dims.tablet) 12.dp else 8.dp))
-                        HudIcon(if (dims.landscape) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen, if (dims.landscape) "退出全屏" else "横屏全屏", onOrientation)
+                        HudIcon(if (dims.landscape) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen, if (dims.landscape) "Thoát toàn màn hình" else "Xoay ngang toàn màn hình", onOrientation)
                     }
                 }
                 if (session.channelList) ReplayControls(session, ui, dims, enabled) else VodControls(session, ui, dims, enabled)
@@ -244,9 +244,9 @@ internal fun BottomConsole(
 internal fun portraitEpisodePillText(queued: Boolean, epIndex: Int, episodeEp: Int?, total: Int, shifted: Boolean): String {
     val epNum = if (shifted) epIndex + 1 else (episodeEp ?: 1)
     return when {
-        queued -> "章节 ${epIndex + 1}/$total"
-        total > 1 && episodeEp != null -> "第 $epNum/$total 集"
-        else -> "选集"
+        queued -> "Chương ${epIndex + 1}/$total"
+        total > 1 && episodeEp != null -> "Tập $epNum/$total"
+        else -> "Chọn tập"
     }
 }
 
@@ -280,7 +280,7 @@ private fun PortraitDock(session: PlayerSession, ui: PlayerUi, enabled: Boolean,
         onDanmaku = {
             if (dm) {
                 ui.applyDanmaku(!ui.danmaku)
-                session.hint = if (ui.danmaku) "弹幕：开启" else "弹幕：关闭"
+                session.hint = if (ui.danmaku) "Bình luận: Bật" else "Bình luận: Tắt"
             }
         },
         onOrientation = onOrientation,
@@ -315,7 +315,7 @@ internal fun PortraitDockRow(
         ) {
             CircleBtn(
                 icon = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                label = if (playing) "暂停" else "播放",
+                label = if (playing) "Tạm dừng" else "Phát",
                 enabled = enabled,
                 size = 38.dp,
                 iconSize = 22.dp,
@@ -347,7 +347,7 @@ internal fun PortraitDockRow(
                 .clip(CircleShape)
                 .background(if (speedActive) pc.accentSoft else Color.Black.copy(0.32f))
                 .border(0.7.dp, if (speedActive) pc.accentLine else Color.White.copy(0.14f), CircleShape)
-                .pressClick(0.95f, enabled = enabled, label = "倍速 $speedLabel", onClick = onSpeed)
+                .pressClick(0.95f, enabled = enabled, label = "Tốc độ $speedLabel", onClick = onSpeed)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -363,7 +363,7 @@ internal fun PortraitDockRow(
         }
         CircleBtn(
             icon = Icons.Filled.Subtitles,
-            label = if (danmakuOn) "关闭弹幕" else "开启弹幕",
+            label = if (danmakuOn) "Tắt bình luận" else "Bật bình luận",
             enabled = enabled && danmakuCapable,
             size = 38.dp,
             iconSize = 19.dp,
@@ -373,7 +373,7 @@ internal fun PortraitDockRow(
         if (canToggleOrientation) {
             CircleBtn(
                 icon = Icons.Filled.Fullscreen,
-                label = "横屏全屏",
+                label = "Toàn màn hình",
                 enabled = enabled,
                 size = 38.dp,
                 iconSize = 21.dp,
@@ -390,16 +390,16 @@ private fun VodControls(session: PlayerSession, ui: PlayerUi, dims: PlayerDimens
     val speed = speedText(activeSpeed)
     val quality = session.quality?.takeIf { it.length <= 8 } ?: session.tags.res
     val dm = session.danmakuCapable
-    val episodesWord = if (session.queued) "章节" else "选集"
-    fun danmaku() { if (dm) { ui.applyDanmaku(!ui.danmaku); session.hint = if (ui.danmaku) "弹幕：开启" else "弹幕：关闭" } }
+    val episodesWord = if (session.queued) "Chương" else "Chọn tập"
+    fun danmaku() { if (dm) { ui.applyDanmaku(!ui.danmaku); session.hint = if (ui.danmaku) "Bình luận: Bật" else "Bình luận: Tắt" } }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SkipIntro(session, enabled)
         Spacer(Modifier.weight(1f))
         LandChip(Icons.Filled.GridView, episodesWord, null, ui.panel == PlayerPanel.Episodes, enabled) { ui.toggle(PlayerPanel.Episodes) }
-        LandChip(Icons.Filled.Speed, "倍速", speed, ui.panel == PlayerPanel.Speed || activeSpeed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
-        LandChip(Icons.Filled.HighQuality, "画质", quality, ui.panel == PlayerPanel.Quality, enabled) { ui.toggle(PlayerPanel.Quality) }
-        LandChip(Icons.Filled.Subtitles, "弹幕", if (dm) (if (ui.danmaku) "开" else "关") else null, dm && ui.danmaku, enabled && dm) { danmaku() }
-        LandChip(Icons.Filled.ClosedCaption, "音轨字幕", null, ui.panel == PlayerPanel.Tracks, enabled) { ui.toggle(PlayerPanel.Tracks) }
+        LandChip(Icons.Filled.Speed, "Tốc độ", speed, ui.panel == PlayerPanel.Speed || activeSpeed != 1f, enabled) { ui.toggle(PlayerPanel.Speed) }
+        LandChip(Icons.Filled.HighQuality, "Chất lượng", quality, ui.panel == PlayerPanel.Quality, enabled) { ui.toggle(PlayerPanel.Quality) }
+        LandChip(Icons.Filled.Subtitles, "Bình luận", if (dm) (if (ui.danmaku) "Bật" else "Tắt") else null, dm && ui.danmaku, enabled && dm) { danmaku() }
+        LandChip(Icons.Filled.ClosedCaption, "Âm thanh & Phụ đề", null, ui.panel == PlayerPanel.Tracks, enabled) { ui.toggle(PlayerPanel.Tracks) }
     }
 }
 
@@ -407,7 +407,7 @@ private fun VodControls(session: PlayerSession, ui: PlayerUi, dims: PlayerDimens
 private fun SkipIntro(session: PlayerSession, enabled: Boolean) {
     // derivedStateOf: recomposes only when the chip appears / disappears, not every tick.
     val show by remember(session) { derivedStateOf { session.clock.pos < 15_000 && session.clock.dur > 45_000 } }
-    if (show) LandChip(Icons.Filled.SkipNext, "跳过片头", null, false, enabled) { session.seekTo(15_000) }
+    if (show) LandChip(Icons.Filled.SkipNext, "Bỏ qua mở đầu", null, false, enabled) { session.seekTo(15_000) }
 }
 
 /** Source label · season · episode · current line. */
@@ -418,7 +418,7 @@ private fun MetaRow(session: PlayerSession, ui: PlayerUi, label: String, enabled
         val ss = d.relatedSeries
         val nums = ss.map { app.iduanju.core.hongguo.SeasonParser.seasonNo(it.title) }
         if (ss.size > 1 && nums.toSet().size == ss.size)
-            "第 " + app.iduanju.core.hongguo.SeasonParser.seasonNo(ss.firstOrNull { it.seriesId == d.seriesId }?.title ?: d.title) + " 季" else null
+            "Phần " + app.iduanju.core.hongguo.SeasonParser.seasonNo(ss.firstOrNull { it.seriesId == d.seriesId }?.title ?: d.title) else null
     }
     Row(Modifier.heightIn(min = 28.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (d.source.isNotBlank()) {
@@ -435,8 +435,8 @@ private fun MetaRow(session: PlayerSession, ui: PlayerUi, label: String, enabled
 /** Current 线路; opens the quality panel. */
 @Composable
 private fun LinePill(session: PlayerSession, enabled: Boolean, onClick: () -> Unit) {
-    val name = session.line?.name?.ifBlank { null } ?: "线路 ${session.currentLineIndex + 1}"
-    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(IdjDarkColors.accent.copy(0.20f)).pressClick(0.96f, enabled = enabled, label = "线路 $name", onClick = onClick)
+    val name = session.line?.name?.ifBlank { null } ?: "Nguồn ${session.currentLineIndex + 1}"
+    Row(Modifier.clip(RoundedCornerShape(6.dp)).background(IdjDarkColors.accent.copy(0.20f)).pressClick(0.96f, enabled = enabled, label = "Nguồn $name", onClick = onClick)
         .padding(start = 7.dp, end = 3.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(name, color = IdjDarkColors.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 108.dp))
         Icon(Icons.Filled.ExpandMore, null, Modifier.size(14.dp), tint = IdjDarkColors.accent)
@@ -453,7 +453,7 @@ internal fun BoxScope.PlayerStatus(session: PlayerSession, backdrop: GlassBackdr
     val text = when {
         session.error != null -> ""
         session.status.isNotEmpty() -> session.status
-        waiting && slow -> if (!session.firstFrame) (if (session.live) "正在连接…" else "正在加载视频…") else "正在缓冲…"
+        waiting && slow -> if (!session.firstFrame) (if (session.live) "Đang kết nối…" else "Đang tải video…") else "Đang đệm…"
         else -> ""
     }
     AnimatedVisibility(text.isNotEmpty(), Modifier.align(Alignment.Center), enter = Motion.modalEnter, exit = Motion.modalExit) {
@@ -486,7 +486,7 @@ internal fun BoxScope.PlayerStatus(session: PlayerSession, backdrop: GlassBackdr
                 .clip(CircleShape)
                 .background(Color(0xFF14161B).copy(alpha = 0.84f))
                 .border(0.7.dp, if (locked) pc.accent.copy(0.45f) else Color.White.copy(0.14f), CircleShape)
-                .then(if (locked) Modifier.pressClick(0.95f, label = "恢复正常倍速") { session.endHold(force = true) } else Modifier)
+                .then(if (locked) Modifier.pressClick(0.95f, label = "Về tốc độ 1.0×") { session.endHold(force = true) } else Modifier)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -500,7 +500,7 @@ internal fun BoxScope.PlayerStatus(session: PlayerSession, backdrop: GlassBackdr
                 style = TextStyle(fontFeatureSettings = "tnum"),
             )
             Text(
-                if (locked) "已锁定 · 点此恢复" else "左右微调 · 上滑锁定",
+                if (locked) "Đã khóa · Chạm để về 1.0×" else "Vuốt ngang chỉnh · Vuốt lên khóa",
                 color = Color.White.copy(0.62f),
                 fontSize = 11.sp,
                 maxLines = 1,
@@ -539,20 +539,20 @@ private fun ErrorCard(session: PlayerSession, message: String, backdrop: GlassBa
         Icon(Icons.Filled.ErrorOutline, null, Modifier.size(28.dp), tint = pc.accentWarm)
         Text(message, color = Color.White.copy(0.92f), fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Assertive })
-        session.line?.name?.takeIf { session.multiLine && it.isNotBlank() }?.let { Text("当前线路：$it", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
+        session.line?.name?.takeIf { session.multiLine && it.isNotBlank() }?.let { Text("Nguồn hiện tại: $it", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp)) }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (session.canSwitchSource) {
                 Box(
                     Modifier.heightIn(min = 40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))
-                        .pressClick(0.94f, label = "换线路") { session.switchSource() }
+                        .pressClick(0.94f, label = "Đổi nguồn") { session.switchSource() }
                         .padding(horizontal = 18.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("换线路", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Đổi nguồn", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            GlassButton("重试", tone = ButtonTone.Primary, size = ButtonSize.Regular, colors = pc) { session.retry() }
+            GlassButton("Thử lại", tone = ButtonTone.Primary, size = ButtonSize.Regular, colors = pc) { session.retry() }
         }
     }
 }

@@ -203,12 +203,12 @@ fun SearchScreen(
     }
     var pageNo by vm.pageNo
     val currentSourceLabel = when {
-        source == "__all__" -> "全站并发"
+        source == "__all__" -> "Tìm toàn trang"
         source.startsWith("folder:") -> {
             val fid = source.removePrefix("folder:")
-            ia.settings.homeFolders.firstOrNull { it.id == fid }?.let { "「${it.name}」组内" } ?: "分组片源"
+            ia.settings.homeFolders.firstOrNull { it.id == fid }?.let { "Trong nhóm «${it.name}»" } ?: "Nguồn nhóm"
         }
-        else -> sources.firstOrNull { it.first == source }?.second ?: sources.firstOrNull()?.second ?: "片源"
+        else -> sources.firstOrNull { it.first == source }?.second ?: sources.firstOrNull()?.second ?: "Nguồn"
     }
     val atMentionCandidates = remember(query, sources) {
         val trimmed = query.trimStart()
@@ -273,7 +273,7 @@ fun SearchScreen(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            hotErr = e.message ?: "加载失败"
+            hotErr = e.message ?: "Tải thất bại"
         }
     }
     val uiScope = rememberCoroutineScope()
@@ -373,9 +373,9 @@ fun SearchScreen(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: app.iduanju.core.util.VerificationRequiredException) {
-                if (myGen == searchGen) { verify = e; err = "需要验证" }
+                if (myGen == searchGen) { verify = e; err = "Cần xác minh" }
             } catch (e: Exception) {
-                if (myGen == searchGen) err = e.message ?: "搜索失败"
+                if (myGen == searchGen) err = e.message ?: "Tìm kiếm thất bại"
             } finally {
                 if (myGen == searchGen) loading = false
             }
@@ -492,8 +492,8 @@ fun SearchScreen(
                     val go = app.iduanju.ui.LocalNavigate.current
                     Box(Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            EmptyState("暂未安装片源插件", note = "请先前往「我的 → 插件」安装视频或短剧插件后再进行搜索。", icon = Icons.Filled.Search)
-                            GlassButton("前往插件管理") { go("plugins") }
+                            EmptyState("Chưa cài plugin nguồn phim", note = "Vào «Tôi → Plugin» để cài plugin video hoặc phim ngắn trước khi tìm kiếm.", icon = Icons.Filled.Search)
+                            GlassButton("Quản lý Plugin") { go("plugins") }
                         }
                     }
                 }
@@ -533,13 +533,13 @@ fun SearchScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     Text(
-                                        if (groupSameTitle) "已聚合 ${groups.size} 部（共 ${items.size} 条）" else "平铺显示 · 共 ${items.size} 条",
+                                        if (groupSameTitle) "Đã gộp ${groups.size} phim (${items.size} kết quả)" else "Hiển thị tất cả · ${items.size} kết quả",
                                         color = c.secondary,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
                                     )
                                     OptionChip(
-                                        if (groupSameTitle) "同名聚合" else "平铺显示",
+                                        if (groupSameTitle) "Gộp cùng tên" else "Hiển thị tất cả",
                                         selected = groupSameTitle,
                                         minHeight = 30.dp,
                                     ) { groupSameTitle = !groupSameTitle }
@@ -549,7 +549,7 @@ fun SearchScreen(
                         if (isMultiSource && groupSameTitle) {
                             items(groups, key = { "grp|" + it.key }, contentType = { "poster" }) { g ->
                                 val primarySrcId = vm.itemSources[g.primary.seriesId] ?: SearchResultGrouper.inferSourceId(g.primary.seriesId)
-                                val badgeLabel = if (g.sourceCount > 1) "${g.sourceCount} 源" else (sourceLabelById[primarySrcId] ?: "")
+                                val badgeLabel = if (g.sourceCount > 1) "${g.sourceCount} nguồn" else (sourceLabelById[primarySrcId] ?: "")
                                 Box(Modifier.animateItem()) {
                                     GroupedSearchPosterCard(
                                         series = g.primary,
@@ -575,18 +575,18 @@ fun SearchScreen(
                         if (items.isEmpty()) when {
                             loading -> items(cols * 3, key = { "skeleton$it" }, contentType = { "skeleton" }) { PosterSkeleton() }
                             v != null -> item("state", full, "state") { app.iduanju.huangguo.VerifyRequiredState(v) { loadMore(true) } }
-                            err != null -> item("state", full, "state") { ErrorState("加载失败", note = err) { loadMore(true) } }
+                            err != null -> item("state", full, "state") { ErrorState("Tải thất bại", note = err) { loadMore(true) } }
                             else -> item("state", full, "state") {
-                                EmptyState("无搜索结果", icon = Icons.Filled.Search,
-                                    note = "没有找到与“$submitted”相关的内容" + if (sources.size > 1) "，可点击上方片源标签切换其他站源检索" else "")
+                                EmptyState("Không có kết quả", icon = Icons.Filled.Search,
+                                    note = "Không tìm thấy nội dung cho \"$submitted\"" + if (sources.size > 1) ", thử chọn nguồn khác phía trên" else "")
                             }
                         } else item("footer", full, "footer") {
                             Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
                                 when {
                                     loading -> GlassSpinner(size = 24.dp)
                                     v != null -> app.iduanju.huangguo.VerifyRequiredState(v) { loadMore(false) }
-                                    err != null -> GlassTextButton("$err · 点击重试", fontSize = 13.sp) { loadMore(false) }
-                                    !hasMore -> Text("没有更多了", color = c.tertiary, fontSize = 12.sp)
+                                    err != null -> GlassTextButton("$err · Chạm thử lại", fontSize = 13.sp) { loadMore(false) }
+                                    !hasMore -> Text("Không còn nữa", color = c.tertiary, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -674,7 +674,7 @@ fun SearchScreen(
                     ) {
                         GlassIconButton(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            "返回",
+                            "Quay lại",
                             backdrop = searchBackdrop,
                             size = 44.dp,
                             iconSize = 20.dp,
@@ -704,7 +704,7 @@ fun SearchScreen(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
                             Text(
-                                if (sources.size > 1) "搜索 $currentSourceLabel（共 ${sources.size} 个片源）" else "搜索短剧 / 演员",
+                                if (sources.size > 1) "Tìm $currentSourceLabel (${sources.size} nguồn)" else "Tìm phim ngắn / diễn viên",
                                 color = c.secondary,
                                 fontSize = 15.sp,
                                 maxLines = 1,
@@ -722,10 +722,10 @@ fun SearchScreen(
                             cursorBrush = SolidColor(c.accent),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { submit() }),
-                            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).semantics { contentDescription = "搜索" },
+                            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).semantics { contentDescription = "Tìm kiếm" },
                         )
                     }
-                    if (query.isNotEmpty()) PlainIconButton(Icons.Filled.Cancel, "清除", tint = c.secondary, iconSize = 18.dp) { clearQuery() }
+                    if (query.isNotEmpty()) PlainIconButton(Icons.Filled.Cancel, "Xóa", tint = c.secondary, iconSize = 18.dp) { clearQuery() }
                 }
 
                 val hasDraftChange = query.trim().isNotEmpty() && query.trim() != submitted
@@ -735,13 +735,13 @@ fun SearchScreen(
                     else slideInHorizontally(tween(Motion.MENU_DRAWER, easing = Motion.ContinuityEase)) { it / 2 } +
                         Motion.incomingFade(Motion.MENU_DRAWER),
                 ) {
-                    if (submitted.isNotEmpty() && !hasDraftChange) GlassButton("重置", Modifier.heightIn(min = 40.dp), ButtonTone.Glass, ButtonSize.Small) { clearQuery() }
-                    else if (query.trim().isEmpty() && onBack != null) GlassButton("取消", Modifier.heightIn(min = 40.dp), ButtonTone.Glass, ButtonSize.Small) {
+                    if (submitted.isNotEmpty() && !hasDraftChange) GlassButton("Đặt lại", Modifier.heightIn(min = 40.dp), ButtonTone.Glass, ButtonSize.Small) { clearQuery() }
+                    else if (query.trim().isEmpty() && onBack != null) GlassButton("Hủy", Modifier.heightIn(min = 40.dp), ButtonTone.Glass, ButtonSize.Small) {
                         focusManager.clearFocus()
                         keyboard?.hide()
                         onBack()
                     }
-                    else GlassButton("搜索", Modifier.heightIn(min = 40.dp), size = ButtonSize.Small, enabled = query.trim().isNotEmpty()) { submit() }
+                    else GlassButton("Tìm", Modifier.heightIn(min = 40.dp), size = ButtonSize.Small, enabled = query.trim().isNotEmpty()) { submit() }
                 }
             }
 
@@ -751,7 +751,7 @@ fun SearchScreen(
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     item(key = "at_hint") {
-                        Text("@锁定片源:", color = c.secondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text("@Chọn nguồn:", color = c.secondary, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                     }
                     items(atMentionCandidates, key = { it.first }) { (id, name) ->
                         OptionChip(name, false, minHeight = 30.dp) {
@@ -787,7 +787,7 @@ fun SearchScreen(
                 ) {
                     LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         item(key = "__all__") {
-                            OptionChip("全站并发", source == "__all__", minHeight = 33.dp) {
+                            OptionChip("Tìm toàn trang", source == "__all__", minHeight = 33.dp) {
                                 if (source != "__all__") {
                                     source = "__all__"; cursor = null; items.clear()
                                     if (submitted.isNotEmpty()) loadMore(true) else if (query.isNotBlank()) submit(query)
@@ -815,7 +815,7 @@ fun SearchScreen(
                         }
                     }
 
-                    OptionChip("指定(${sources.size}) ▾", false, minHeight = 33.dp) {
+                    OptionChip("Chọn nguồn (${sources.size}) ▾", false, minHeight = 33.dp) {
                         showSourcePicker = true
                     }
                 }
@@ -825,17 +825,17 @@ fun SearchScreen(
                 val filteredPicker = remember(sources, pickerFilter) {
                     sources.filter { (id, name) -> AndroidPinyinMatcher.matches(name, id, pickerFilter) }
                 }
-                GlassDialog({ showSourcePicker = false }, title = "指定片源搜索") {
-                    Text("指定片源搜索", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                GlassDialog({ showSourcePicker = false }, title = "Chọn nguồn tìm kiếm") {
+                    Text("Chọn nguồn tìm kiếm", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
-                    Text("支持中文或拼音首字母秒筛（如 dd / lz）· 点 ★ 钉在搜索栏前排", color = c.secondary, fontSize = 12.sp)
+                    Text("Gõ tên nguồn để lọc nhanh · Chạm ★ để ghim lên đầu thanh tìm kiếm", color = c.secondary, fontSize = 12.sp)
                     Spacer(Modifier.height(10.dp))
-                    GlassTextField(pickerFilter, { pickerFilter = it }, placeholder = "输入片源名或拼音首字母…")
+                    GlassTextField(pickerFilter, { pickerFilter = it }, placeholder = "Nhập tên nguồn…")
                     Spacer(Modifier.height(10.dp))
                     LazyColumn(Modifier.heightIn(max = 280.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (pickerFilter.isBlank()) {
                             item(key = "pick_all") {
-                                SelectRow("全站智能并发搜（前 8 源）", selected = source == "__all__") {
+                                SelectRow("Tìm đồng thời toàn trang (8 nguồn đầu)", selected = source == "__all__") {
                                     source = "__all__"; showSourcePicker = false; cursor = null; items.clear()
                                     if (submitted.isNotEmpty()) loadMore(true) else if (query.isNotBlank()) submit(query)
                                 }
@@ -856,30 +856,30 @@ fun SearchScreen(
                                 }) {
                                     Text(name, color = if (sel) c.accent else c.text, fontSize = 14.5.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium)
                                 }
-                                Box(Modifier.pressClick(label = "置顶常用") { ia.settings.togglePinnedSearch(id) }.padding(horizontal = 6.dp)) {
+                                Box(Modifier.pressClick(label = "Ghim nguồn") { ia.settings.togglePinnedSearch(id) }.padding(horizontal = 6.dp)) {
                                     Text("★", color = if (starred) c.accent else c.tertiary, fontSize = 16.sp)
                                 }
                             }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    GlassButton("关闭", Modifier.fillMaxWidth(), ButtonTone.Glass) { showSourcePicker = false }
+                    GlassButton("Đóng", Modifier.fillMaxWidth(), ButtonTone.Glass) { showSourcePicker = false }
                 }
             }
             val activeGroup = pickedGroup
             if (activeGroup != null) {
-                GlassDialog({ pickedGroup = null }, title = "${activeGroup.primary.title}（${activeGroup.sourceCount} 源）") {
+                GlassDialog({ pickedGroup = null }, title = "${activeGroup.primary.title} (${activeGroup.sourceCount} nguồn)") {
                     Text(activeGroup.primary.title, color = c.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(4.dp))
-                    Text("已聚合 ${activeGroup.sourceCount} 个片源，点击任意来源直达详情页", color = c.secondary, fontSize = 12.sp)
+                    Text("Đã gộp ${activeGroup.sourceCount} nguồn, chạm để mở chi tiết", color = c.secondary, fontSize = 12.sp)
                     Spacer(Modifier.height(10.dp))
                     LazyColumn(Modifier.heightIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(activeGroup.items, key = { it.seriesId }) { item ->
                             val sid = vm.itemSources[item.seriesId] ?: SearchResultGrouper.inferSourceId(item.seriesId)
-                            val srcName = sourceLabelById[sid] ?: sid.substringAfter(':').ifEmpty { "片源" }
+                            val srcName = sourceLabelById[sid] ?: sid.substringAfter(':').ifEmpty { "Nguồn" }
                             val meta = listOfNotNull(
                                 item.subtitle?.takeIf { it.isNotBlank() },
-                                if (item.episodeCount > 0) "全 ${item.episodeCount} 集" else null,
+                                if (item.episodeCount > 0) "Trọn bộ ${item.episodeCount} tập" else null,
                                 HomeFmt.meta(item).takeIf { it.isNotBlank() },
                             ).distinct().joinToString(" · ")
                             Row(
@@ -917,7 +917,7 @@ fun SearchScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    GlassButton("关闭", Modifier.fillMaxWidth(), ButtonTone.Glass) { pickedGroup = null }
+                    GlassButton("Đóng", Modifier.fillMaxWidth(), ButtonTone.Glass) { pickedGroup = null }
                 }
             }
         }
@@ -1041,11 +1041,11 @@ private fun SearchLandingContent(
         if (history.isNotEmpty()) {
             item("history", full, "chips") {
                 Column {
-                    SectionTitle("历史搜索") {
+                    SectionTitle("Lịch sử tìm kiếm") {
                         if (editing) {
-                            GlassTextButton("全部删除", onClick = onClearHistory)
-                            GlassTextButton("完成", color = c.text) { onEditToggle(false) }
-                        } else PlainIconButton(Icons.Outlined.Delete, "编辑历史", tint = c.secondary, iconSize = 20.dp) { onEditToggle(true) }
+                            GlassTextButton("Xóa tất cả", onClick = onClearHistory)
+                            GlassTextButton("Xong", color = c.text) { onEditToggle(false) }
+                        } else PlainIconButton(Icons.Outlined.Delete, "Sửa lịch sử", tint = c.secondary, iconSize = 20.dp) { onEditToggle(true) }
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(history, key = { it }, contentType = { "chip" }) { term ->
@@ -1061,10 +1061,10 @@ private fun SearchLandingContent(
         if (discover.isNotEmpty()) {
             item("discover", full, "chips") {
                 Column {
-                    SectionTitle("搜索发现") { PlainIconButton(Icons.Rounded.Sync, "换一批", tint = c.secondary, iconSize = 20.dp, onClick = onRefreshSeed) }
+                    SectionTitle("Khám phá") { PlainIconButton(Icons.Rounded.Sync, "Đổi loạt khác", tint = c.secondary, iconSize = 20.dp, onClick = onRefreshSeed) }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(discover, contentType = { _, _ -> "chip" }) { i, title ->
-                            SearchChip(title, badge = when (i) { 0 -> "热"; 1 -> "荐"; else -> null }, removable = false) { onPick(title) }
+                            SearchChip(title, badge = when (i) { 0 -> "Hot"; 1 -> "Hay"; else -> null }, removable = false) { onPick(title) }
                         }
                     }
                 }
@@ -1074,9 +1074,9 @@ private fun SearchLandingContent(
         if (hot.isNotEmpty() || hotErr != null) {
             item("hotHeader", full, "hot") {
                 Column {
-                    SectionTitle("搜索实时排行")
+                    SectionTitle("BXH Tìm kiếm trực tiếp")
                     when {
-                        hot.isEmpty() && hotErr != null -> ErrorState("加载失败", note = hotErr, onRetry = onRetryHot)
+                        hot.isEmpty() && hotErr != null -> ErrorState("Tải thất bại", note = hotErr, onRetry = onRetryHot)
                         else -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             hot.take(topCount).forEachIndexed { i, s ->
                                 Box(Modifier.weight(1f)) {
@@ -1137,14 +1137,14 @@ private fun SearchSuggestionsList(
                 IconWell(Icons.Filled.Search, 36.dp)
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "搜索「$query」",
+                        "Tìm «$query»",
                         color = c.accent,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text("当前片源：$sourceLabel", color = c.secondary, fontSize = 12.sp)
+                    Text("Nguồn hiện tại: $sourceLabel", color = c.secondary, fontSize = 12.sp)
                 }
             }
             Hairline(Modifier.padding(horizontal = 16.dp))
@@ -1162,14 +1162,14 @@ private fun SearchSuggestionsList(
             ) {
                 Icon(Icons.Filled.History, null, tint = c.secondary, modifier = Modifier.size(18.dp))
                 Text(h, color = c.text, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                PlainIconButton(Icons.Filled.NorthWest, "填入搜索词", tint = c.secondary, iconSize = 16.dp) { onFill(h) }
+                PlainIconButton(Icons.Filled.NorthWest, "Điền từ khóa", tint = c.secondary, iconSize = 16.dp) { onFill(h) }
             }
         }
 
         if (liveSuggestions.isNotEmpty()) {
             item(key = "liveSuggestTitle") {
                 Text(
-                    "联想推荐",
+                    "Gợi ý liên quan",
                     color = c.secondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1204,7 +1204,7 @@ private fun SearchSuggestionsList(
                         val meta = HomeFmt.meta(s)
                         if (meta.isNotEmpty()) Text(meta, color = c.secondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    PlainIconButton(Icons.Filled.NorthWest, "填入搜索词", tint = c.secondary, iconSize = 16.dp) { onFill(s.title) }
+                    PlainIconButton(Icons.Filled.NorthWest, "Điền từ khóa", tint = c.secondary, iconSize = 16.dp) { onFill(s.title) }
                 }
             }
         }
@@ -1212,7 +1212,7 @@ private fun SearchSuggestionsList(
         if (hotHits.isNotEmpty()) {
             item(key = "hotSuggestTitle") {
                 Text(
-                    "热榜匹配",
+                    "Khớp BXH Hot",
                     color = c.secondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1250,7 +1250,7 @@ private fun SearchChip(text: String, badge: String?, removable: Boolean, modifie
     val c = IdjThemeColors
     Row(
         modifier
-            .pressClick(0.97f, label = if (removable) "删除 $text" else null, onClick = onClick)
+            .pressClick(0.97f, label = if (removable) "Xóa $text" else null, onClick = onClick)
             .clip(CircleShape)
             .background(c.glass)
             .heightIn(min = 36.dp)
@@ -1340,7 +1340,7 @@ private fun CompactRankRow(s: HGSeries, rank: Int, onOpen: (String) -> Unit) {
             Text(s.title, color = c.text, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (s.playCount > 0) Text(HomeFmt.count(s.playCount), color = Color(0.95f, 0.3f, 0.3f), fontSize = 12.sp, maxLines = 1)
-                Text(if (s.episodeCount > 0) "${s.episodeCount}集" else "短剧", color = c.secondary, fontSize = 12.sp, maxLines = 1)
+                Text(if (s.episodeCount > 0) "${s.episodeCount} tập" else "Phim ngắn", color = c.secondary, fontSize = 12.sp, maxLines = 1)
             }
         }
     }

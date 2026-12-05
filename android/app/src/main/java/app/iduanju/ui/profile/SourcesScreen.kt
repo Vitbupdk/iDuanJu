@@ -66,61 +66,61 @@ fun SourcesScreen(onBack: () -> Unit) {
     val adult = ia.cms.adultUnlocked
     LaunchedEffect(Unit) { tvboxResidueBytes = ia.tvbox.jarSandboxBytes() }
 
-    SettingsPage("片源管理", onBack) {
-        Group("首页功能频道", footer = "可按个人使用习惯开启或隐藏首页顶部的频道、漫画、小说、音乐标签；关闭后仍可在「我的」或设置中随时重新开启。") {
-            SwitchRow("频道", ProfileIcons.telegram, "显示首页「频道」标签", ia.settings.showChannelsTab) {
+    SettingsPage("Quản lý nguồn", onBack) {
+        Group("Kênh tính năng trang chủ", footer = "Bật hoặc ẩn Kênh, Truyện tranh, Tiểu thuyết, Nhạc trên thanh trang chủ; vẫn có thể bật lại trong «Tôi» hoặc Cài đặt.") {
+            SwitchRow("Kênh", ProfileIcons.telegram, "Hiện thẻ «Kênh» trên trang chủ", ia.settings.showChannelsTab) {
                 ia.settings.updateShowChannelsTab(it)
             }
             RowDivider()
-            SwitchRow("漫画", ProfileIcons.manga, "显示首页「漫画」标签", ia.settings.showMangaTab) {
+            SwitchRow("Truyện tranh", ProfileIcons.manga, "Hiện thẻ «Truyện tranh» trên trang chủ", ia.settings.showMangaTab) {
                 ia.settings.updateShowMangaTab(it)
             }
             RowDivider()
-            SwitchRow("底部小说入口", Icons.Filled.MenuBook, "在底部导航栏（平板侧栏）显示独立「小说」标签，与音乐平级", ia.settings.showNovelTab) {
+            SwitchRow("Mục Tiểu thuyết dưới", Icons.Filled.MenuBook, "Hiện mục «Tiểu thuyết» trên thanh điều hướng dưới (hoặc thanh bên)", ia.settings.showNovelTab) {
                 ia.settings.updateShowNovelTab(it)
             }
             RowDivider()
-            SwitchRow("底部音乐入口", Icons.Filled.MusicNote, "在底部导航栏（平板侧栏）显示独立「音乐」标签", ia.settings.showMusicTab) {
+            SwitchRow("Mục Nhạc dưới", Icons.Filled.MusicNote, "Hiện mục «Nhạc» trên thanh điều hướng dưới (hoặc thanh bên)", ia.settings.showMusicTab) {
                 ia.settings.updateShowMusicTab(it)
             }
             RowDivider()
-            SwitchRow("底部 TVBox 入口", Icons.Filled.Tv, "默认关闭；开启后在底部导航栏（平板侧栏）显示「TVBox」标签", ia.settings.showTVBoxTab) {
+            SwitchRow("Mục TVBox dưới", Icons.Filled.Tv, "Mặc định tắt; bật để hiện «TVBox» trên thanh điều hướng", ia.settings.showTVBoxTab) {
                 ia.settings.updateShowTVBoxTab(it)
                 if (!it) ia.tvbox.unloadJars()
             }
             if (tvboxResidueBytes > 0L) {
                 RowDivider()
                 val mb = String.format(Locale.US, "%.1f MB", tvboxResidueBytes / (1024.0 * 1024.0))
-                LinkRow("清理 TVBox 历史残留（$mb）", ProfileIcons.reset, sub = "一键清扫旧版 TVBox JAR 写入的 .so、隔离笼与 Android/data 垃圾") {
+                LinkRow("Dọn tàn dư TVBox ($mb)", ProfileIcons.reset, sub = "Dọn .so, hộp cát & rác Android/data cũ do TVBox JAR tạo ra") {
                     scope.launch {
                         val r = ia.tvbox.purgeJarSandboxAndResidue()
                         tvboxResidueBytes = ia.tvbox.jarSandboxBytes()
                         val freed = String.format(Locale.US, "%.1f", r.freedBytes / (1024.0 * 1024.0))
-                        message = if (r.deletedFiles > 0) "已清理 ${r.deletedFiles} 个残留文件（释放 $freed MB）" else "已清理干净"
+                        message = if (r.deletedFiles > 0) "Đã dọn ${r.deletedFiles} tệp tàn dư (giải phóng $freed MB)" else "Đã dọn sạch"
                     }
                 }
             }
             RowDivider()
-            SwitchRow("启用苹果 CMS 采集站", ProfileIcons.server, "默认关闭；开启后在「插件」中管理采集站并在首页与搜索中显示", ia.settings.enableCMS) {
+            SwitchRow("Bật nguồn CMS", ProfileIcons.server, "Mặc định tắt; bật để quản lý trong «Plugin» và hiện ở Trang chủ / Tìm kiếm", ia.settings.enableCMS) {
                 ia.settings.updateEnableCMS(it)
             }
         }
-        Group(if (ia.settings.enableCMS) "插件与采集站" else "插件") {
+        Group(if (ia.settings.enableCMS) "Plugin & Nguồn CMS" else "Plugin") {
             LinkRow(
-                "插件管理",
+                "Quản lý Plugin",
                 ProfileIcons.plugin,
-                sub = if (ia.settings.enableCMS) "导入 .idjplugin 插件包、订阅、苹果 CMS 采集站与账号登录" else "导入 .idjplugin 插件包、订阅与账号登录",
+                sub = if (ia.settings.enableCMS) "Nhập gói .idjplugin, nguồn đăng ký, CMS & đăng nhập" else "Nhập gói .idjplugin, nguồn đăng ký & đăng nhập",
             ) { go("plugins") }
         }
-        Group("成人内容（默认隐藏）", footer = "开启后你自行安装的成人插件、采集站、Telegram 频道与漫画插件才会显示；所有结果一律过滤未成年人与非自愿题材。") {
-            SwitchRow("显示成人片源", ProfileIcons.film, "成人插件 / 采集站 / 频道 / 漫画 · 仅限年满 18 周岁", adult) {
-                if (it) confirmAdult = true else { ia.cms.adultUnlocked = false; message = "已隐藏成人片源" }
+        Group("Nội dung 18+ (mặc định ẩn)", footer = "Chỉ hiện plugin, CMS, kênh Telegram và truyện 18+ do bạn cài; vẫn lọc nội dung vị thành niên & không đồng thuận.") {
+            SwitchRow("Hiện nguồn 18+", ProfileIcons.film, "Plugin / CMS / Kênh / Truyện 18+ · Chỉ dành cho ≥ 18 tuổi", adult) {
+                if (it) confirmAdult = true else { ia.cms.adultUnlocked = false; message = "Đã ẩn nguồn 18+" }
             }
         }
-        Group("播放设置") {
+        Group("Cài đặt phát") {
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("默认播放倍速", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Tốc độ phát mặc định", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text(
                         String.format(Locale.US, if (defaultSpeed % 1f == 0f) "%.1f×" else "%.2f×", defaultSpeed),
                         color = c.accent,
@@ -140,43 +140,43 @@ fun SourcesScreen(onBack: () -> Unit) {
                 )
             }
             RowDivider()
-            SwitchRow("自动连播下一集", ProfileIcons.play, "当前剧集播完后自动切至下一集", autoNext) {
+            SwitchRow("Tự phát tập tiếp", ProfileIcons.play, "Tự chuyển tập sau khi phát xong tập hiện tại", autoNext) {
                 autoNext = it
                 PlayerPrefs.setAutoNext(ctx, it)
             }
             RowDivider()
-            SwitchRow("播完连刷推荐", ProfileIcons.film, "追完最后一集后自动衔接推荐短剧", autoContinueNextDrama) {
+            SwitchRow("Tự phát phim đề xuất", ProfileIcons.film, "Tự nối tiếp phim ngắn đề xuất sau tập cuối", autoContinueNextDrama) {
                 autoContinueNextDrama = it
                 PlayerPrefs.setAutoContinueNextDrama(ctx, it)
             }
             RowDivider()
-            SwitchRow("去广告", ProfileIcons.adblock, "去掉 HLS 片源里插播的广告片段（adjump、异域名短片段、重复片段）", adStrip) {
+            SwitchRow("Chặn quảng cáo", ProfileIcons.adblock, "Lọc đoạn quảng cáo chèn trong luồng HLS (adjump, đoạn lạ, đoạn lặp)", adStrip) {
                 adStrip = it; app.iduanju.core.hls.HLSAdFilter.enabled = it
                 ia.settings.adStripEnabled = it
             }
             RowDivider()
-            SwitchRow("预加载下一集", ProfileIcons.download, "播放时提前缓存下一集，可减少切集等待", prefetch) {
+            SwitchRow("Tải trước tập tiếp", ProfileIcons.download, "Đệm trước tập tiếp theo khi đang phát để chuyển tập nhanh hơn", prefetch) {
                 prefetch = it; ia.settings.prefetchEnabled = it
             }
             RowDivider()
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("播放缓存上限", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Giới hạn bộ nhớ đệm phát", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text("${cacheMB} MB", color = c.secondary, fontSize = 14.sp)
                 }
                 GlassSlider(cacheMB.toFloat(), { cacheMB = (it / 100f).roundToInt() * 100 }, valueRange = 100f..2000f, steps = 18,
-                    onValueChangeFinished = { ia.settings.playbackCacheMB = cacheMB }, label = "播放缓存上限", valueText = { "${it.roundToInt()} MB" })
+                    onValueChangeFinished = { ia.settings.playbackCacheMB = cacheMB }, label = "Giới hạn bộ nhớ đệm phát", valueText = { "${it.roundToInt()} MB" })
             }
         }
-        Group("全局弹幕偏好") {
-            SwitchRow("默认开启弹幕", ProfileIcons.telegram, "进入播放器时默认展示弹幕流", danmakuOn) {
+        Group("Cài đặt bình luận mặc định") {
+            SwitchRow("Bật bình luận mặc định", ProfileIcons.telegram, "Tự hiển thị bình luận chạy khi vào trình phát", danmakuOn) {
                 danmakuOn = it
                 PlayerPrefs.setDanmaku(ctx, it)
             }
             RowDivider()
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("弹幕显示区域", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Vùng hiển thị bình luận", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text(DanmakuPrefs.areaLabel, color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -189,7 +189,7 @@ fun SourcesScreen(onBack: () -> Unit) {
             RowDivider()
             Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("弹幕滚动速度", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Tốc độ bình luận", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text(DanmakuPrefs.speedLabel, color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(8.dp))
@@ -202,7 +202,7 @@ fun SourcesScreen(onBack: () -> Unit) {
             RowDivider()
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("弹幕不透明度", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Độ đục bình luận", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text("${(DanmakuPrefs.opacity * 100f).roundToInt()}%", color = c.secondary, fontSize = 14.sp)
                 }
                 GlassSlider(
@@ -210,14 +210,14 @@ fun SourcesScreen(onBack: () -> Unit) {
                     onValueChange = { DanmakuPrefs.opacity = it },
                     valueRange = 0.20f..1.0f,
                     steps = 15,
-                    label = "弹幕不透明度",
+                    label = "Độ đục bình luận",
                     valueText = { "${(it * 100f).roundToInt()}%" },
                 )
             }
             RowDivider()
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("弹幕字号缩放", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("Cỡ chữ bình luận", color = c.text, fontSize = 16.sp, modifier = Modifier.weight(1f))
                     Text("${DanmakuPrefs.fontSp.roundToInt()} sp", color = c.secondary, fontSize = 14.sp)
                 }
                 GlassSlider(
@@ -225,12 +225,12 @@ fun SourcesScreen(onBack: () -> Unit) {
                     onValueChange = { DanmakuPrefs.fontScale = it },
                     valueRange = 0.65f..1.40f,
                     steps = 14,
-                    label = "弹幕字号缩放",
+                    label = "Cỡ chữ bình luận",
                     valueText = { "${(DanmakuPrefs.BASE_FONT_SP * it).roundToInt()} sp" },
                 )
             }
             RowDivider()
-            SwitchRow("防挡字幕", ProfileIcons.sources, "自动避开画面底部字幕显示区", DanmakuPrefs.avoidSubtitle) {
+            SwitchRow("Tránh che phụ đề", ProfileIcons.sources, "Tự né vùng phụ đề phía dưới màn hình", DanmakuPrefs.avoidSubtitle) {
                 DanmakuPrefs.avoidSubtitle = it
             }
         }
@@ -238,10 +238,10 @@ fun SourcesScreen(onBack: () -> Unit) {
     }
     if (confirmAdult) GlassConfirm(
         onDismissRequest = { confirmAdult = false },
-        title = "显示成人片源？",
-        message = "仅限年满 18 周岁的用户。开启后你自行安装的成人片源、频道与漫画插件才会显示；可随时在这里关闭。",
-        confirmText = "我已年满 18 周岁",
-        onConfirm = { ia.cms.adultUnlocked = true; confirmAdult = false; message = "已显示成人片源" },
+        title = "Hiện nguồn 18+?",
+        message = "Chỉ dành cho người đủ 18 tuổi. Bật để hiển thị plugin, kênh và truyện 18+ bạn đã cài; có thể tắt bất cứ lúc nào.",
+        confirmText = "Tôi đã đủ 18 tuổi",
+        onConfirm = { ia.cms.adultUnlocked = true; confirmAdult = false; message = "Đã bật nguồn 18+" },
     )
 }
 

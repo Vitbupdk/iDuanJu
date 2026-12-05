@@ -59,7 +59,7 @@ fun ActorProfileScreen(actor: HGCelebrity, onBack: () -> Unit, onOpen: (String) 
         val pid = actor.pluginId?.takeIf { it.isNotBlank() && ia.plugins.hasCapability(it, "person") }
             ?: ia.plugins.videoPlugins(ia.cms.adultUnlocked, "person").firstOrNull()?.id
         if (pid == null) {
-            error = "暂未安装支持演员详情的插件"
+            error = "Chưa cài plugin hỗ trợ chi tiết diễn viên"
             return@LaunchedEffect
         }
         try {
@@ -67,7 +67,7 @@ fun ActorProfileScreen(actor: HGCelebrity, onBack: () -> Unit, onOpen: (String) 
             profile = p
             works = w
         } catch (e: CancellationException) { throw e }
-        catch (e: Exception) { error = e.message ?: "作品加载失败" }
+        catch (e: Exception) { error = e.message ?: "Tải tác phẩm thất bại" }
     }
     val c = IdjThemeColors
     val go = LocalNavigate.current
@@ -96,13 +96,13 @@ fun ActorProfileScreen(actor: HGCelebrity, onBack: () -> Unit, onOpen: (String) 
                                 .clip(CircleShape)
                                 .background(c.accentSoft)
                                 .border(0.8.dp, c.accent.copy(alpha = 0.45f), CircleShape)
-                                .pressClick(label = "搜索全站作品") { go(searchRoute) }
+                                .pressClick(label = "Tìm toàn trang") { go(searchRoute) }
                                 .padding(horizontal = 14.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(Icons.Filled.Search, null, Modifier.size(14.dp), tint = c.accent)
-                            Text("搜索全站作品", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Tìm toàn trang", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -113,7 +113,7 @@ fun ActorProfileScreen(actor: HGCelebrity, onBack: () -> Unit, onOpen: (String) 
             val related = profile?.related.orEmpty()
             if (related.isNotEmpty()) item("related", full, "related") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("合作演员", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                    Text("Diễn viên hợp tác", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         items(related, key = { it.id }, contentType = { "actor" }) { other ->
                             Column(Modifier.width(68.dp).pressClick(label = other.name) { go(actorRoute(other)) }, horizontalAlignment = Alignment.CenterHorizontally,
@@ -126,22 +126,22 @@ fun ActorProfileScreen(actor: HGCelebrity, onBack: () -> Unit, onOpen: (String) 
                 }
             }
             item("works", full, "header") {
-                Text(works?.total?.takeIf { it > 0 }?.let { "参演作品 · $it" } ?: "参演作品", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                Text(works?.total?.takeIf { it > 0 }?.let { "Tác phẩm tham gia · $it" } ?: "Tác phẩm tham gia", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() })
             }
             items(works?.items.orEmpty(), key = { it.seriesId }, contentType = { "poster" }) { HomePosterCard(it, onOpen) }
             if (works?.items.isNullOrEmpty()) when {
                 error != null -> item("error", full, "state") {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ErrorState("加载失败", note = error) { attempt++ }
-                        if (name.isNotBlank()) GlassButton("改为搜索「$name」") { go(searchRoute) }
+                        ErrorState("Tải thất bại", note = error) { attempt++ }
+                        if (name.isNotBlank()) GlassButton("Thử tìm «$name»") { go(searchRoute) }
                     }
                 }
                 works == null -> items(cols * 2, key = { "skeleton$it" }, contentType = { "skeleton" }) { PosterSkeleton() }
                 else -> item("empty", full, "state") {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("暂无作品", color = c.secondary, fontSize = 15.sp)
-                        if (name.isNotBlank()) GlassButton("去搜索「$name」") { go(searchRoute) }
+                        Text("Chưa có tác phẩm", color = c.secondary, fontSize = 15.sp)
+                        if (name.isNotBlank()) GlassButton("Tìm «$name»") { go(searchRoute) }
                     }
                 }
             }

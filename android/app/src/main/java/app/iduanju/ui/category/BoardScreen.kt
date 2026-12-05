@@ -93,7 +93,7 @@ fun BoardScreen(board: BoardSpec, onBack: () -> Unit, onOpenDetail: (String) -> 
                 nextOffset = p.nextOffset ?: (nextOffset + fresh.size)
                 if (!p.sessionId.isNullOrEmpty()) sessionId = p.sessionId
                 hasMore = p.hasMore && fresh.isNotEmpty()
-            } catch (e: Exception) { err = (e as? app.iduanju.core.plugin.PluginException)?.friendly ?: (e.message ?: "加载失败") }
+            } catch (e: Exception) { err = (e as? app.iduanju.core.plugin.PluginException)?.friendly ?: (e.message ?: "Tải thất bại") }
             loading = false
         }
     }
@@ -190,14 +190,14 @@ fun BoardScreen(board: BoardSpec, onBack: () -> Unit, onOpenDetail: (String) -> 
                 }
             }
             if (items.isEmpty()) {
-                if (err != null) item("error", full, "state") { ErrorState("加载失败", note = err) { load() } }
+                if (err != null) item("error", full, "state") { ErrorState("Tải thất bại", note = err) { load() } }
                 else items(cols * 4, key = { "skeleton$it" }, contentType = { "skeleton" }) { PosterSkeleton(Modifier.padding(bottom = 16.dp)) }
             } else item("footer", full, "footer") {
                 Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
                     when {
                         loading -> GlassSpinner(size = 24.dp)
-                        err != null -> GlassTextButton("$err · 点击重试", color = c.secondary, fontSize = 13.sp) { load() }
-                        !hasMore -> Text("没有更多了", color = c.tertiary, fontSize = 12.sp)
+                        err != null -> GlassTextButton("$err · Chạm thử lại", color = c.secondary, fontSize = 13.sp) { load() }
+                        !hasMore -> Text("Không còn nữa", color = c.tertiary, fontSize = 12.sp)
                     }
                 }
             }
@@ -216,7 +216,7 @@ fun BoardScreen(board: BoardSpec, onBack: () -> Unit, onOpenDetail: (String) -> 
                 leading = {
                     GlassIconButton(
                         Icons.AutoMirrored.Rounded.ArrowBackIos,
-                        "返回",
+                        "Quay lại",
                         backdrop = null,
                         size = 36.dp,
                         iconSize = 18.dp,

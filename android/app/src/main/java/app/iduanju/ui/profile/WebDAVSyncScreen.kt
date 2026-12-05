@@ -40,7 +40,7 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
                     GlassToast.show(msg, long = true)
                 }
                 .onFailure { e ->
-                    val err = e.message ?: "同步失败"
+                    val err = e.message ?: "Đồng bộ thất bại"
                     message = err
                     isError = true
                     GlassToast.show(err, long = true)
@@ -54,15 +54,15 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
             sync.lastStatus != null -> {
                 val at = sync.lastSyncAt
                 if (at > 0L) {
-                    val fmt = SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(Date(at))
+                    val fmt = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(at))
                     "${sync.lastStatus} · $fmt"
                 } else sync.lastStatus!!
             }
-            else -> "与 iOS / Android 多端互通：同步播放进度与删除、收藏、小说书架与阅读进度、漫画、音乐、登录态、插件及书源。"
+            else -> "Liên kết đa thiết bị iOS / Android: đồng bộ tiến độ xem, yêu thích, tủ truyện, truyện tranh, nhạc, đăng nhập & plugin."
         }
     }
 
-    SettingsPage("WebDAV 多端同步", onBack) {
+    SettingsPage("Đồng bộ WebDAV", onBack) {
         // Status card
         Row(
             Modifier.fillMaxWidth().dsCard(20.dp).padding(14.dp),
@@ -72,7 +72,7 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
             IconWell(if (sync.isConfigured) Icons.Outlined.CloudUpload else Icons.Outlined.CloudOff, 46.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    if (sync.isConfigured) "多端智能合并同步" else "尚未配置 WebDAV",
+                    if (sync.isConfigured) "Đồng bộ gộp thông minh đa thiết bị" else "Chưa cấu hình WebDAV",
                     color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 )
                 Text(
@@ -82,60 +82,60 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
             }
         }
 
-        Group("常用服务快捷填充") {
-            LinkRow("坚果云 WebDAV", Icons.Outlined.Cloud, sub = "https://dav.jianguoyun.com/dav/") {
+        Group("Điền nhanh dịch vụ phổ biến") {
+            LinkRow("Jianguoyun WebDAV", Icons.Outlined.Cloud, sub = "https://dav.jianguoyun.com/dav/") {
                 sync.serverURL = "https://dav.jianguoyun.com/dav/"
                 if (sync.remoteFolder.isBlank()) sync.remoteFolder = "iDuanJu"
-                message = "已填入坚果云地址，请填写注册邮箱与应用专用密码"
+                message = "Đã điền địa chỉ Jianguoyun, vui lòng nhập email đăng ký & mật khẩu ứng dụng"
                 isError = false
                 GlassToast.show(message!!)
             }
             RowDivider()
-            LinkRow("Alist / OpenList / NAS", Icons.Outlined.Dns, sub = "支持局域网 http:// 与公网 https://") {
+            LinkRow("Alist / OpenList / NAS", Icons.Outlined.Dns, sub = "Hỗ trợ mạng LAN http:// và Internet https://") {
                 if (sync.serverURL.isBlank()) sync.serverURL = "https://your-nas.example.com/dav/"
-                message = "请将地址改为你的 WebDAV 根路径"
+                message = "Hãy đổi địa chỉ thành đường dẫn WebDAV gốc của bạn"
                 isError = false
                 GlassToast.show(message!!)
             }
         }
 
         Group(
-            "服务器配置",
-            footer = "密码经系统密钥库加密保存在本机，不会写入导出的备份文件。坚果云请前往网页版「安全选项」生成应用专用密码。",
+            "Cấu hình máy chủ",
+            footer = "Mật khẩu được mã hóa bởi hệ thống và lưu cục bộ, không xuất vào tệp sao lưu.",
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 GlassTextField(
                     value = sync.serverURL,
                     onValueChange = { sync.serverURL = it },
-                    placeholder = "服务器地址，如 https://dav.jianguoyun.com/dav/",
+                    placeholder = "Địa chỉ máy chủ, vd https://dav.jianguoyun.com/dav/",
                     icon = Icons.Outlined.Link,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 GlassTextField(
                     value = sync.username,
                     onValueChange = { sync.username = it },
-                    placeholder = "账号 / 邮箱",
+                    placeholder = "Tài khoản / Email",
                     icon = Icons.Outlined.Person,
                 )
                 GlassTextField(
                     value = sync.password,
                     onValueChange = { sync.password = it },
-                    placeholder = "应用密码",
+                    placeholder = "Mật khẩu ứng dụng",
                     icon = Icons.Outlined.Key,
                     secure = true,
                 )
                 GlassTextField(
                     value = sync.remoteFolder,
                     onValueChange = { sync.remoteFolder = it },
-                    placeholder = "远程目录（默认 iDuanJu）",
+                    placeholder = "Thư mục từ xa (mặc định iDuanJu)",
                     icon = Icons.Outlined.Folder,
                 )
             }
             RowDivider()
             SwitchRow(
-                title = "自动多端同步",
+                title = "Tự đồng bộ đa thiết bị",
                 icon = Icons.Outlined.Sync,
-                sub = "启动与切到后台时自动双向合并进度和插件",
+                sub = "Tự động gộp 2 chiều tiến độ & plugin khi mở hoặc ẩn app",
                 on = sync.autoSync,
             ) { on ->
                 sync.autoSync = on
@@ -145,7 +145,7 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             GlassButton(
-                text = sync.busy ?: "立即双向同步（推荐）",
+                text = sync.busy ?: "Đồng bộ 2 chiều ngay (Khuyên dùng)",
                 modifier = Modifier.fillMaxWidth(),
                 tone = ButtonTone.Primary,
                 size = ButtonSize.Large,
@@ -156,21 +156,21 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GlassButton(
-                    text = "测试并保存",
+                    text = "Kiểm tra & Lưu",
                     modifier = Modifier.weight(1f),
                     tone = ButtonTone.Glass,
                     size = ButtonSize.Regular,
                     enabled = sync.busy == null,
                 ) { runAction { sync.testConnection() } }
                 GlassButton(
-                    text = "仅上传",
+                    text = "Chỉ tải lên",
                     modifier = Modifier.weight(1f),
                     tone = ButtonTone.Glass,
                     size = ButtonSize.Regular,
                     enabled = sync.busy == null,
                 ) { runAction { sync.pushOnly() } }
                 GlassButton(
-                    text = "仅拉取",
+                    text = "Chỉ tải về",
                     modifier = Modifier.weight(1f),
                     tone = ButtonTone.Glass,
                     size = ButtonSize.Regular,
@@ -182,8 +182,8 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
         if (message != null) Note(message, error = isError)
 
         if (sync.isConfigured) {
-            Group("管理") {
-                LinkRow("清除 WebDAV 配置", Icons.Outlined.Delete, tint = c.danger) {
+            Group("Quản lý") {
+                LinkRow("Xóa cấu hình WebDAV", Icons.Outlined.Delete, tint = c.danger) {
                     confirmClear = true
                 }
             }
@@ -193,14 +193,14 @@ fun WebDAVSyncScreen(onBack: () -> Unit) {
     if (confirmClear) {
         GlassConfirm(
             onDismissRequest = { confirmClear = false },
-            title = "清除 WebDAV 配置？",
-            message = "仅清除本机保存的服务器信息与密码，不会删除云端已同步文件。",
-            confirmText = "清除配置",
+            title = "Xóa cấu hình WebDAV?",
+            message = "Chỉ xóa thông tin máy chủ và mật khẩu lưu trên máy, không xóa tệp trên đám mây.",
+            confirmText = "Xóa cấu hình",
             destructive = true,
             onConfirm = {
                 sync.clearConfig()
                 confirmClear = false
-                message = "已清除 WebDAV 配置"
+                message = "Đã xóa cấu hình WebDAV"
                 isError = false
                 GlassToast.show(message!!)
             },

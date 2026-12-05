@@ -27,24 +27,24 @@ fun UpdateDialog(u: AppUpdater) {
     val downloading = phase is AppUpdater.Phase.Downloading
     val notes = remember(r.tag) { AppRelease.plainNotes(r.notes).ifBlank { r.name } }
     val confirm = when (phase) {
-        is AppUpdater.Phase.Downloading -> DialogAction("下载中…", ButtonTone.Primary, loading = true) {}
-        is AppUpdater.Phase.Ready -> DialogAction("安装", ButtonTone.Primary) {
-            if (!u.install(phase.file)) hint = "请允许 i短剧「安装未知应用」，返回后再点一次「安装」。"
+        is AppUpdater.Phase.Downloading -> DialogAction("Đang tải…", ButtonTone.Primary, loading = true) {}
+        is AppUpdater.Phase.Ready -> DialogAction("Cài đặt", ButtonTone.Primary) {
+            if (!u.install(phase.file)) hint = "Vui lòng cấp quyền «Cài đặt ứng dụng không xác định» cho iDuanJu VN rồi quay lại nhấn «Cài đặt»."
         }
-        is AppUpdater.Phase.Failed -> DialogAction("重试", ButtonTone.Primary) { scope.launch { u.download(r) } }
-        AppUpdater.Phase.Idle -> DialogAction("更新", ButtonTone.Primary) { scope.launch { u.download(r) } }
+        is AppUpdater.Phase.Failed -> DialogAction("Thử lại", ButtonTone.Primary) { scope.launch { u.download(r) } }
+        AppUpdater.Phase.Idle -> DialogAction("Cập nhật", ButtonTone.Primary) { scope.launch { u.download(r) } }
     }
     GlassAlert(
         onDismissRequest = { if (phase !is AppUpdater.Phase.Downloading) u.dismiss() },
-        title = "发现新版本 ${r.versionName}",
+        title = "Phiên bản mới ${r.versionName}",
         icon = Icons.Outlined.SystemUpdate,
         dismissible = !downloading,
-        message = "当前 ${u.currentVersion.joinToString(".")} · 安装包 ${"%.1f".format(r.apkSize / 1048576.0)} MB",
+        message = "Hiện tại ${u.currentVersion.joinToString(".")} · Gói cài đặt ${"%.1f".format(r.apkSize / 1048576.0)} MB",
         actions = buildList {
             add(confirm)
             if (!downloading) {
-                add(DialogAction("稍后") { u.dismiss() })
-                add(DialogAction("忽略此版本", ButtonTone.Plain) { u.ignore(r) })
+                add(DialogAction("Để sau") { u.dismiss() })
+                add(DialogAction("Bỏ qua bản này", ButtonTone.Plain) { u.ignore(r) })
             }
         },
     ) {
@@ -53,7 +53,7 @@ fun UpdateDialog(u: AppUpdater) {
                 is AppUpdater.Phase.Downloading -> {
                     val p = if (phase.total > 0) phase.read.toFloat() / phase.total else 0f
                     GlassProgressBar({ p }, height = 5.dp)
-                    Text("正在下载 ${(p * 100).toInt()}%", color = c.secondary, fontSize = 12.sp)
+                    Text("Đang tải ${(p * 100).toInt()}%", color = c.secondary, fontSize = 12.sp)
                 }
                 is AppUpdater.Phase.Failed -> Text(phase.message, color = c.accentWarm, fontSize = 13.sp, lineHeight = 18.sp)
                 else -> {}

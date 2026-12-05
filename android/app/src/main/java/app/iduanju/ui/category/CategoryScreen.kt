@@ -188,7 +188,7 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                 nextOffset = p.nextOffset ?: (nextOffset + fresh.size)
                 session = p.sessionId
                 hasMore = p.hasMore && fresh.isNotEmpty()
-            } catch (e: Exception) { if (myGen == gen) err = e.message ?: "加载失败" }
+            } catch (e: Exception) { if (myGen == gen) err = e.message ?: "Tải thất bại" }
             if (myGen == gen) loading = false
         }
     }
@@ -307,7 +307,7 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                 val currentPlugin = if (filterMode) activeFilterPlugin else activeRankPlugin
                 var menuOpen by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    UnderlineTabs(listOf(false, true), filterMode, { if (it) "筛选找片" else "榜单" }, onSelect = { if (it != filterMode) filterMode = it },
+                    UnderlineTabs(listOf(false, true), filterMode, { if (it) "Lọc phim" else "Bảng xếp hạng" }, onSelect = { if (it != filterMode) filterMode = it },
                         modifier = Modifier.padding(start = 4.dp).weight(1f))
                     if (switcherPlugins.size > 1 && currentPlugin != null) {
                         Box {
@@ -325,7 +325,7 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                             }
                         }
                     }
-                    if (onSearch != null) RoundIconButton(Icons.Rounded.Search, "搜索", size = 40.dp, onClick = onSearch)
+                    if (onSearch != null) RoundIconButton(Icons.Rounded.Search, "Tìm kiếm", size = 40.dp, onClick = onSearch)
                 }
             }
             val count = items.size
@@ -333,8 +333,8 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                 if (rankPlugins.isEmpty()) {
                     item("emptyPlugins", full, "empty") {
                         Column(Modifier.fillMaxWidth().padding(top = 56.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            EmptyState("暂未安装片源插件", note = "App 不再内置第三方片源，请先到「我的 → 插件」安装视频或短剧插件。", icon = Icons.Rounded.FilterList)
-                            GlassButton("前往插件管理") { go("plugins") }
+                            EmptyState("Chưa cài plugin nguồn phim", note = "Ứng dụng không có sẵn nguồn ngoài. Vào «Tôi → Plugin» để cài plugin video hoặc phim ngắn.", icon = Icons.Rounded.FilterList)
+                            GlassButton("Quản lý Plugin") { go("plugins") }
                         }
                     }
                 } else {
@@ -380,8 +380,8 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                 if (filterPlugins.isEmpty()) {
                     item("emptyFilterPlugins", full, "empty") {
                         Column(Modifier.fillMaxWidth().padding(top = 56.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            EmptyState("暂无支持筛选找片的插件", note = "安装支持多维筛选（filterPanel）的插件后即可在此按题材找片。", icon = Icons.Rounded.FilterList)
-                            GlassButton("前往插件管理") { go("plugins") }
+                            EmptyState("Chưa có plugin hỗ trợ lọc phim", note = "Cài đặt plugin hỗ trợ lọc nhiều chiều (filterPanel) để lọc theo thể loại.", icon = Icons.Rounded.FilterList)
+                            GlassButton("Quản lý Plugin") { go("plugins") }
                         }
                     }
                 } else {
@@ -390,7 +390,7 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
                             val p = panel
                             when {
                                 p != null -> FilterPanel(p, selected, picks, ::selectOption, onRemove = { t -> p.rows.firstOrNull { it.type == t }?.let { selectOption(it, "") } }, onReset = ::resetAll)
-                                panelErr != null -> ErrorState("加载失败", note = panelErr) { scope.launch { loadPanel(); if (panel != null) load(true) } }
+                                panelErr != null -> ErrorState("Tải thất bại", note = panelErr) { scope.launch { loadPanel(); if (panel != null) load(true) } }
                                 else -> SkeletonBlock(Modifier.fillMaxWidth().height(230.dp), 20.dp)
                             }
                         }
@@ -405,10 +405,10 @@ fun CategoryScreen(onOpenDetail: (String) -> Unit, onSearch: (() -> Unit)? = nul
             item("footer", full, "footer") {
                 Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                     when {
-                        err != null && items.isEmpty() -> ErrorState("加载失败", note = err) { load(true) }
+                        err != null && items.isEmpty() -> ErrorState("Tải thất bại", note = err) { load(true) }
                         loading -> if (items.isNotEmpty()) GlassSpinner(size = 24.dp)
-                        err != null -> GlassTextButton("$err · 点击重试", color = c.secondary, fontSize = 13.sp) { load(false) }
-                        !hasMore && items.isNotEmpty() -> Text("没有更多了", color = c.tertiary, fontSize = 12.sp)
+                        err != null -> GlassTextButton("$err · Chạm thử lại", color = c.secondary, fontSize = 13.sp) { load(false) }
+                        !hasMore && items.isNotEmpty() -> Text("Không còn nữa", color = c.tertiary, fontSize = 12.sp)
                     }
                 }
             }
@@ -429,12 +429,12 @@ private fun FilterPanel(p: HGPanel, selected: Map<String, String>, picks: List<P
     val c = IdjThemeColors
     Column(Modifier.fillMaxWidth().dsCard(20.dp).padding(start = 14.dp, top = 14.dp)) {
         p.rows.firstOrNull { it.type == "genre" }?.let { row ->
-            val opts = listOf(HGFilterOption("", "全部")) + row.items
+            val opts = listOf(HGFilterOption("", "Tất cả")) + row.items
             SegmentedTabs(opts, opts.firstOrNull { it.id == (selected["genre"] ?: "") } ?: opts[0], { it.name }, { onSelect(row, it.id) },
                 Modifier.padding(end = 14.dp, bottom = 8.dp))
         }
         p.rows.filter { it.type != "genre" }.forEach { row ->
-            val opts = listOf(HGFilterOption("", "全部")) + row.items
+            val opts = listOf(HGFilterOption("", "Tất cả")) + row.items
             Row(Modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(row.name, color = c.tertiary, fontSize = 13.sp, maxLines = 1, modifier = Modifier.widthIn(min = 36.dp).padding(end = 6.dp))
                 ChipRow(opts, opts.firstOrNull { it.id == (selected[row.type] ?: "") } ?: opts[0], { it.name }, { onSelect(row, it.id) },
@@ -443,21 +443,21 @@ private fun FilterPanel(p: HGPanel, selected: Map<String, String>, picks: List<P
         }
         Hairline(Modifier.padding(top = 6.dp))
         Row(Modifier.heightIn(min = 48.dp).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("已选", color = c.tertiary, fontSize = 13.sp)
+            Text("Đã chọn", color = c.tertiary, fontSize = 13.sp)
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                if (picks.isEmpty()) Text("全部剧集", color = c.tertiary, fontSize = 13.sp)
+                if (picks.isEmpty()) Text("Tất cả phim", color = c.tertiary, fontSize = 13.sp)
                 picks.forEach { (t, name) ->
-                    Row(Modifier.heightIn(min = 28.dp).clip(CircleShape).background(c.glass).testTag("filter.pick.$name").pressClick(label = "移除 $name") { onRemove(t) }
+                    Row(Modifier.heightIn(min = 28.dp).clip(CircleShape).background(c.glass).testTag("filter.pick.$name").pressClick(label = "Bỏ $name") { onRemove(t) }
                         .padding(start = 9.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(name, color = c.text, fontSize = 12.sp)
                         Icon(Icons.Rounded.Close, null, Modifier.size(10.dp), tint = c.tertiary)
                     }
                 }
             }
-            Row(Modifier.graphicsLayer { alpha = if (picks.isEmpty()) 0.4f else 1f }.testTag("filter.reset").pressClick(enabled = picks.isNotEmpty(), label = "重置", onClick = onReset)
+            Row(Modifier.graphicsLayer { alpha = if (picks.isEmpty()) 0.4f else 1f }.testTag("filter.reset").pressClick(enabled = picks.isNotEmpty(), label = "Đặt lại", onClick = onReset)
                 .heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Rounded.Refresh, null, Modifier.size(14.dp), tint = c.accent)
-                Text("重置", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Đặt lại", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -469,15 +469,15 @@ private fun StickyStrip(names: List<String>, backdrop: GlassBackdropState, onExp
     Row(Modifier.fillMaxWidth().glassSurface(RoundedCornerShape(23.dp), backdrop = backdrop, shadowRadius = 15.dp).pointerInput(Unit) {}.heightIn(min = 46.dp).padding(start = 14.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Rounded.FilterList, null, Modifier.size(17.dp), tint = c.accent)
-        Text(if (names.isEmpty()) "全部剧集" else names.joinToString(" · "), Modifier.weight(1f, fill = false), color = c.text, fontSize = 15.sp,
+        Text(if (names.isEmpty()) "Tất cả phim" else names.joinToString(" · "), Modifier.weight(1f, fill = false), color = c.text, fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (names.isNotEmpty()) Box(Modifier.defaultMinSize(18.dp, 18.dp).clip(CircleShape).background(c.accent).padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
             Text("${names.size}", color = c.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.weight(1f))
-        Row(Modifier.heightIn(min = 32.dp).clip(CircleShape).background(c.glass).testTag("filter.expand").pressClick(label = "展开筛选", onClick = onExpand).padding(start = 12.dp, end = 8.dp),
+        Row(Modifier.heightIn(min = 32.dp).clip(CircleShape).background(c.glass).testTag("filter.expand").pressClick(label = "Mở bộ lọc", onClick = onExpand).padding(start = 12.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text("展开", color = c.secondary, fontSize = 13.sp)
+            Text("Mở rộng", color = c.secondary, fontSize = 13.sp)
             Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(16.dp), tint = c.secondary)
         }
     }
@@ -493,7 +493,7 @@ internal fun PosterCell(s: HGSeries, rank: Int?, subtitle: String? = null, onOpe
     }) {
         PosterArt(s.cover, Modifier.fillMaxWidth().aspectRatio(3f / 4f), rank = rank, badge = HomeFmt.progress(s)?.let { DS.spaced(it) })
         Text(s.title, color = c.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 7.dp))
-        val sub = subtitle ?: if (s.playCount > 0) DS.count(s.playCount) + "热度" else HomeFmt.meta(s)
+        val sub = subtitle ?: if (s.playCount > 0) DS.count(s.playCount) + " nhiệt" else HomeFmt.meta(s)
         if (sub.isNotEmpty()) Text(sub, color = c.secondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
     }
 }
@@ -513,7 +513,7 @@ internal fun RankRow(s: HGSeries, rank: Int, onOpen: (String) -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(s.title, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val tags = (s.tags + if (s.isNew) listOf("新剧") else emptyList()).take(3)
+            val tags = (s.tags + if (s.isNew) listOf("Mới") else emptyList()).take(3)
             if (tags.isNotEmpty()) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) { tags.forEach { DSTag(it) } }
             Row(Modifier.padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 HomeFmt.progress(s)?.let { Text(DS.spaced(it), color = c.secondary, fontSize = 12.sp) }

@@ -54,7 +54,7 @@ fun PluginLoginDialog(
     val ia = IdjApp.instance
     val accounts = ia.pluginAccounts
     val scope = rememberCoroutineScope()
-    val pluginName = remember(pluginId) { ia.plugins.manifest(pluginId)?.name ?: "插件" }
+    val pluginName = remember(pluginId) { ia.plugins.manifest(pluginId)?.name ?: "Plugin" }
     val musicKind = remember(pluginId) {
         val m = ia.plugins.manifest(pluginId)
         if (m?.type == app.iduanju.core.plugin.PluginType.music) app.iduanju.music.MusicSourceKind.fromPluginId(pluginId) else null
@@ -75,7 +75,7 @@ fun PluginLoginDialog(
     val webUrl = remember(pluginId) { accounts.loginUrl(pluginId) }
 
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var statusText by remember { mutableStateOf("正在获取登录二维码…") }
+    var statusText by remember { mutableStateOf("Đang lấy mã QR đăng nhập…") }
     var expired by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var errorText by remember { mutableStateOf<String?>(null) }
@@ -90,7 +90,7 @@ fun PluginLoginDialog(
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 SiteVerifyHost.requestUserVerificationBlocking(
-                    title = "$pluginName 登录",
+                    title = "Đăng nhập $pluginName",
                     url = url,
                     extraCookieUrls = extraUrls,
                     onSyncedPerUrl = { perUrl, ua ->
@@ -106,7 +106,7 @@ fun PluginLoginDialog(
                     onLoggedIn(prof.nickname)
                     onDismiss()
                 } else {
-                    GlassToast.show("未检测到有效登录态，请确认在网页完成登录后再点击「完成」")
+                    GlassToast.show("Chưa phát hiện trạng thái đăng nhập, hãy đăng nhập xong trên web rồi nhấn «Xong»")
                     if (!supportsQr) onDismiss()
                 }
             } else if (!supportsQr) {
@@ -123,12 +123,12 @@ fun PluginLoginDialog(
             val count = withContext(Dispatchers.IO) { ia.plugins.importManualCookies(pluginId, raw) }
             if (count <= 0) {
                 savingCookie = false
-                errorText = "未解析出有效 Cookie，请检查格式"
+                errorText = "Không đọc được Cookie hợp lệ, hãy kiểm tra định dạng"
                 return@launch
             }
             val prof = accounts.refreshProfile(pluginId, pullAfter = true)
             if (prof == null) {
-                accounts.setFallbackProfile(pluginId, "$pluginName（已导入会话）", subtitle = "已导入 $count 条 Cookie")
+                accounts.setFallbackProfile(pluginId, "$pluginName (Đã nhập phiên)", subtitle = "Đã nhập $count Cookie")
             }
             savingCookie = false
             onLoggedIn(prof?.nickname ?: pluginName)
@@ -141,27 +141,27 @@ fun PluginLoginDialog(
         loading = true
         expired = false
         errorText = null
-        statusText = "正在获取登录二维码…"
+        statusText = "Đang lấy mã QR đăng nhập…"
         qrBitmap = null
         val session: PluginQrSession = try {
             accounts.startQrLogin(pluginId)
         } catch (e: Exception) {
             loading = false
-            errorText = e.message ?: "获取二维码失败"
+            errorText = e.message ?: "Lấy mã QR thất bại"
             return@LaunchedEffect
         }
         qrBitmap = session.qrImageBase64?.let { decodeBase64Bitmap(it) }
             ?: session.qrUrl?.let { app.iduanju.music.LocalQrCode.encodeBitmap(it, 384) }
         loading = false
-        statusText = "请扫码并在手机上确认登录"
+        statusText = "Vui lòng quét mã và xác nhận trên điện thoại"
         val deadline = System.currentTimeMillis() + session.expiresIn * 1000L
         while (System.currentTimeMillis() < deadline) {
             delay(2000L)
             when (val st = accounts.pollQrLogin(session)) {
-                is PluginQrStatus.Waiting -> statusText = "请扫码并在手机上确认登录"
-                is PluginQrStatus.Scanned -> statusText = "已扫码，请在手机上点击确认…"
+                is PluginQrStatus.Waiting -> statusText = "Vui lòng quét mã và xác nhận trên điện thoại"
+                is PluginQrStatus.Scanned -> statusText = "Đã quét mã, hãy nhấn xác nhận trên điện thoại…"
                 is PluginQrStatus.Confirmed -> {
-                    statusText = "登录成功，正在同步账号信息…"
+                    statusText = "Đăng nhập thành công, đang đồng bộ tài khoản…"
                     val prof = accounts.refreshProfile(pluginId, pullAfter = true)
                     onLoggedIn(prof?.nickname ?: pluginName)
                     onDismiss()
@@ -169,14 +169,14 @@ fun PluginLoginDialog(
                 }
                 is PluginQrStatus.Expired -> {
                     expired = true
-                    statusText = "二维码已过期，请点击刷新"
+                    statusText = "Mã QR đã hết hạn, nhấn để làm mới"
                     return@LaunchedEffect
                 }
                 is PluginQrStatus.Failed -> statusText = st.message
             }
         }
         expired = true
-        statusText = "二维码已过期，请点击刷新"
+        statusText = "Mã QR đã hết hạn, nhấn để làm mới"
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -190,9 +190,9 @@ fun PluginLoginDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("$pluginName 登录", color = c.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text("Đăng nhập $pluginName", color = c.text, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             Text(
-                if (useManualCookie) "粘贴浏览器 Cookie 或打开网页登录" else "使用对应官方 App 扫码确认",
+                if (useManualCookie) "Dán Cookie trình duyệt hoặc đăng nhập qua web" else "Dùng ứng dụng tương ứng để quét mã xác nhận",
                 color = c.secondary,
                 fontSize = 13.sp,
             )
@@ -201,7 +201,7 @@ fun PluginLoginDialog(
                 OutlinedTextField(
                     value = manualCookie,
                     onValueChange = { manualCookie = it; errorText = null },
-                    placeholder = { Text("粘贴 key1=val1; key2=val2 或 JSON Cookie…") },
+                    placeholder = { Text("Dán key1=val1; key2=val2 hoặc JSON Cookie…") },
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -210,18 +210,18 @@ fun PluginLoginDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassButton(
-                        if (savingCookie) "校验中…" else "保存 Cookie",
+                        if (savingCookie) "Đang kiểm tra…" else "Lưu Cookie",
                         size = ButtonSize.Small,
                         enabled = !savingCookie && manualCookie.isNotBlank(),
                         onClick = { submitManualCookie() },
                     )
                     if (webUrl != null) {
-                        GlassButton("打开网页登录", tone = ButtonTone.Glass, size = ButtonSize.Small) { launchWebLogin() }
+                        GlassButton("Mở web đăng nhập", tone = ButtonTone.Glass, size = ButtonSize.Small) { launchWebLogin() }
                     }
-                    GlassButton("关闭", tone = ButtonTone.Glass, size = ButtonSize.Small, onClick = onDismiss)
+                    GlassButton("Đóng", tone = ButtonTone.Glass, size = ButtonSize.Small, onClick = onDismiss)
                 }
                 if (supportsQr) {
-                    GlassTextButton("改用扫码登录", color = c.accent, fontSize = 13.sp) {
+                    GlassTextButton("Chuyển sang quét mã QR", color = c.accent, fontSize = 13.sp) {
                         errorText = null
                         useManualCookie = false
                     }
@@ -238,7 +238,7 @@ fun PluginLoginDialog(
                     if (bmp != null) {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "登录二维码",
+                            contentDescription = "Mã QR đăng nhập",
                             modifier = Modifier.size(196.dp).alpha(if (expired) 0.25f else 1f),
                             contentScale = ContentScale.Fit,
                         )
@@ -246,7 +246,7 @@ fun PluginLoginDialog(
                         GlassSpinner(size = 28.dp)
                     }
                     if (expired) {
-                        GlassButton("刷新二维码", size = ButtonSize.Small) { generation++ }
+                        GlassButton("Làm mới QR", size = ButtonSize.Small) { generation++ }
                     }
                 }
 
@@ -260,20 +260,20 @@ fun PluginLoginDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val bmp = qrBitmap
                     if (bmp != null && !expired) {
-                        GlassButton("保存相册", tone = ButtonTone.Glass, size = ButtonSize.Small) {
+                        GlassButton("Lưu ảnh", tone = ButtonTone.Glass, size = ButtonSize.Small) {
                             val saved = saveBitmapToGallery(ctx, bmp, "idj_${pluginId.substringAfterLast('.')}_qr")
-                            GlassToast.show(if (saved) "二维码已保存到相册" else "保存失败")
+                            GlassToast.show(if (saved) "Đã lưu mã QR vào Thư viện ảnh" else "Lưu thất bại")
                         }
                     }
-                    GlassButton("刷新", tone = ButtonTone.Glass, size = ButtonSize.Small, enabled = !loading) { generation++ }
-                    GlassButton("关闭", tone = ButtonTone.Glass, size = ButtonSize.Small, onClick = onDismiss)
+                    GlassButton("Làm mới", tone = ButtonTone.Glass, size = ButtonSize.Small, enabled = !loading) { generation++ }
+                    GlassButton("Đóng", tone = ButtonTone.Glass, size = ButtonSize.Small, onClick = onDismiss)
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (webUrl != null) {
-                        GlassTextButton("改用网页登录", color = c.accent, fontSize = 13.sp) { launchWebLogin() }
+                        GlassTextButton("Đăng nhập qua web", color = c.accent, fontSize = 13.sp) { launchWebLogin() }
                     }
-                    GlassTextButton("手动导入 Cookie", color = c.secondary, fontSize = 13.sp) {
+                    GlassTextButton("Nhập Cookie thủ công", color = c.secondary, fontSize = 13.sp) {
                         errorText = null
                         useManualCookie = true
                     }
@@ -281,7 +281,7 @@ fun PluginLoginDialog(
             }
 
             Text(
-                "登录会话仅保存在本插件独立容器内，用于云端历史与收藏同步。",
+                "Phiên đăng nhập chỉ lưu cục bộ trong hộp cát plugin để đồng bộ lịch sử & yêu thích.",
                 color = c.tertiary,
                 fontSize = 11.sp,
                 textAlign = TextAlign.Center,

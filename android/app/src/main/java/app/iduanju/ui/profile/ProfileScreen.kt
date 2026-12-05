@@ -77,11 +77,11 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
             runCatching {
                 val bytes = AppBackup.createBackupData(ctx)
                 withContext(Dispatchers.IO) {
-                    ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("无法写入目标文件")
+                    ctx.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("Không thể ghi tệp đích")
                 }
                 val kb = maxOf(1, bytes.size / 1024)
-                "已导出完整备份（$kb KB）"
-            }.onSuccess(notify).onFailure { notify("备份导出失败：${it.message ?: "未知错误"}") }
+                "Đã xuất sao lưu đầy đủ ($kb KB)"
+            }.onSuccess(notify).onFailure { notify("Xuất thất bại: ${it.message ?: "Lỗi không rõ"}") }
             backupBusy = false
         }
     }
@@ -92,10 +92,10 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
         scope.launch {
             runCatching {
                 val bytes = withContext(Dispatchers.IO) {
-                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("无法读取备份文件")
+                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Không thể đọc tệp sao lưu")
                 }
                 AppBackup.restore(ctx, bytes).toastText
-            }.onSuccess(notify).onFailure { notify("恢复失败：${it.message ?: "文件无效"}") }
+            }.onSuccess(notify).onFailure { notify("Khôi phục thất bại: ${it.message ?: "Tệp không hợp lệ"}") }
             backupBusy = false
         }
     }
@@ -126,15 +126,15 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
     val favoritesBlock: @Composable (Int) -> Unit = { favCols ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("我的收藏", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).semantics { heading() })
+                Text("Yêu thích", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).semantics { heading() })
                 Text(
-                    if (lib.favorites.isEmpty()) "全部 0" else "管理 · 全部 ${lib.favorites.size}",
+                    if (lib.favorites.isEmpty()) "Tất cả 0" else "Quản lý · ${lib.favorites.size}",
                     color = c.secondary,
                     fontSize = 14.sp,
                     modifier = Modifier.pressClick { go("library/favorites") },
                 )
             }
-            if (favorites.isEmpty()) Text("在详情页或播放页点 ♥ 收藏 · 长按卡片可移出", color = c.secondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+            if (favorites.isEmpty()) Text("Nhấn ♥ ở trang chi tiết hoặc trình phát · Nhấn giữ thẻ để xóa", color = c.secondary, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
             else Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 favorites.chunked(favCols).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -150,7 +150,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
                                 },
                                 onRemove = {
                                     lib.removeFavorite(f.sid)
-                                    notify("已移出收藏")
+                                    notify("Đã bỏ khỏi Yêu thích")
                                 },
                             )
                         }
@@ -163,59 +163,59 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
 
     val libraryGroupBlock: @Composable () -> Unit = {
         GroupItem {
-            LinkRow("观看历史", ProfileIcons.history, trailing = lib.history.size.takeIf { it > 0 }?.toString()) { go("library/history") }
+            LinkRow("Lịch sử xem", ProfileIcons.history, trailing = lib.history.size.takeIf { it > 0 }?.toString()) { go("library/history") }
             RowDivider()
-            LinkRow("剧星榜", ProfileIcons.star) { go("actorRank") }
+            LinkRow("BXH Diễn viên", ProfileIcons.star) { go("actorRank") }
             RowDivider()
-            LinkRow("我的收藏", ProfileIcons.heart, trailing = "${lib.favorites.size}") { go("library/favorites") }
+            LinkRow("Yêu thích", ProfileIcons.heart, trailing = "${lib.favorites.size}") { go("library/favorites") }
         }
     }
 
     val contentGroupBlock: @Composable () -> Unit = {
         GroupItem {
-            LinkRow("Telegram 频道", ProfileIcons.telegram, trailing = "${ia.tg.visible(ia.cms.adultUnlocked).size} 个") { go("home/channels") }
+            LinkRow("Kênh Telegram", ProfileIcons.telegram, trailing = "${ia.tg.visible(ia.cms.adultUnlocked).size} kênh") { go("home/channels") }
             RowDivider()
-            LinkRow("漫画", ProfileIcons.manga, trailing = ia.manga.favorites.size.takeIf { it > 0 }?.let { "收藏 $it" }) { go("home/manga") }
+            LinkRow("Truyện tranh", ProfileIcons.manga, trailing = ia.manga.favorites.size.takeIf { it > 0 }?.let { "Thích $it" }) { go("home/manga") }
             RowDivider()
-            LinkRow("小说", ProfileIcons.manga, sub = "TXT、阅读书源、搜索与发现") { go("novel") }
+            LinkRow("Tiểu thuyết", ProfileIcons.manga, sub = "TXT, nguồn đọc, tìm kiếm & khám phá") { go("novel") }
             RowDivider()
             val loggedMusic = ia.musicStore.sourcePrefs.count { !it.customCookie.isNullOrBlank() }
             val totalMusicSrc = ia.musicStore.enabledOnlineSources.size + ia.musicStore.nasConfigs.size
             LinkRow(
-                "音乐与音源设置",
+                "Nhạc & Nguồn âm thanh",
                 Icons.Filled.MusicNote,
-                sub = "账号登录、音源优先级、个人 NAS 与缓存",
-                trailing = if (loggedMusic > 0) "已登 $loggedMusic · $totalMusicSrc 源" else "$totalMusicSrc 源",
+                sub = "Đăng nhập tài khoản, ưu tiên nguồn, NAS & bộ nhớ đệm",
+                trailing = if (loggedMusic > 0) "Đã đ.nhập $loggedMusic · $totalMusicSrc nguồn" else "$totalMusicSrc nguồn",
             ) { go("music/settings") }
             RowDivider()
-            LinkRow("下载管理", ProfileIcons.download, trailing = "暂未支持") { notify("Android 版暂不支持离线下载") }
+            LinkRow("Quản lý tải xuống", ProfileIcons.download, trailing = "Chưa hỗ trợ") { notify("Bản Android chưa hỗ trợ tải ngoại tuyến") }
         }
     }
 
     val backupGroupBlock: @Composable () -> Unit = {
-        GroupItem("数据备份与迁移") {
+        GroupItem("Sao lưu & Di chuyển") {
             LinkRow(
-                "WebDAV 多端同步",
+                "Đồng bộ WebDAV",
                 ProfileIcons.cloud,
-                trailing = ia.webdav.statusBadge ?: "未配置",
-                sub = "iOS / Android 双向合并进度、收藏与已装插件",
+                trailing = ia.webdav.statusBadge ?: "Chưa cấu hình",
+                sub = "Gộp 2 chiều tiến độ, yêu thích & plugin giữa iOS / Android",
             ) { go("webdav") }
             RowDivider()
             LinkRow(
-                if (backupBusy) "正在处理备份…" else "导出完整备份（.idjbackup）",
+                if (backupBusy) "Đang xử lý sao lưu…" else "Xuất toàn bộ sao lưu (.idjbackup)",
                 ProfileIcons.backup,
-                sub = "无损打包插件、采集站、TVBox、进度、收藏与书源",
+                sub = "Đóng gói plugin, nguồn CMS, TVBox, tiến độ, yêu thích & nguồn truyện",
             ) {
                 if (!backupBusy) {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                    exportBackupLauncher.launch("i短剧备份-$stamp.${AppBackup.FILE_EXTENSION}")
+                    exportBackupLauncher.launch("iDuanJu-backup-$stamp.${AppBackup.FILE_EXTENSION}")
                 }
             }
             RowDivider()
             LinkRow(
-                "从备份文件恢复",
+                "Khôi phục từ tệp sao lưu",
                 ProfileIcons.restore,
-                sub = "智能合并导入，不覆盖本机更新的观看进度",
+                sub = "Gộp thông minh, không ghi đè tiến độ mới hơn trên máy",
             ) {
                 if (!backupBusy) importBackupLauncher.launch(arrayOf("*/*"))
             }
@@ -226,21 +226,21 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
         GroupItem {
             val adult = ia.cms.adultUnlocked
             val n = ia.plugins.plugins.count { !it.adult || adult } + if (ia.settings.enableCMS) ia.cms.sites.count { !it.adult || adult } else 0
-            LinkRow("片源管理", ProfileIcons.sources, trailing = if (n > 0) "$n 个片源" else "插件驱动") { go("sources") }
+            LinkRow("Quản lý nguồn", ProfileIcons.sources, trailing = if (n > 0) "$n nguồn" else "Theo plugin") { go("sources") }
             RowDivider()
-            LinkRow("插件", ProfileIcons.plugin, trailing = n.takeIf { it > 0 }?.let { "$it 个" }) { go("plugins") }
+            LinkRow("Plugin", ProfileIcons.plugin, trailing = n.takeIf { it > 0 }?.let { "$it cái" }) { go("plugins") }
             RowDivider()
             LinkRow(
-                "内容过滤词表",
+                "Bộ lọc từ khóa",
                 ProfileIcons.sources,
-                sub = "自维护未成年人与非自愿题材词表，保存后立即生效",
-                trailing = if (ia.contentFilter.isDefault) "默认" else "已自定义",
+                sub = "Tự quản lý danh sách lọc nội dung nhạy cảm, áp dụng ngay",
+                trailing = if (ia.contentFilter.isDefault) "Mặc định" else "Tùy chỉnh",
             ) { go("content-filter") }
             RowDivider()
-            LinkRow("开源许可", ProfileIcons.license) { go("licenses") }
+            LinkRow("Giấy phép nguồn mở", ProfileIcons.license) { go("licenses") }
             RowDivider()
             val up = ia.updater
-            LinkRow("检查更新", ProfileIcons.update, trailing = if (up.checking) "检查中…" else up.currentVersion.joinToString(".")) {
+            LinkRow("Kiểm tra cập nhật", ProfileIcons.update, trailing = if (up.checking) "Đang kiểm tra…" else up.currentVersion.joinToString(".")) {
                 scope.launch { up.manualCheck()?.let(notify) }
             }
         }
@@ -248,22 +248,22 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
 
     val maintenanceGroupBlock: @Composable () -> Unit = {
         GroupItem {
-            ActRow("重载插件运行时", ProfileIcons.reset, scope, notify) {
+            ActRow("Tải lại runtime Plugin", ProfileIcons.reset, scope, notify) {
                 withContext(Dispatchers.IO) { ia.plugins.reloadFromDisk() }
-                "已重载所有插件运行时"
+                "Đã tải lại toàn bộ runtime plugin"
             }
             RowDivider()
-            ActRow("清空封面缓存", ProfileIcons.photos, scope, notify) {
-                coil.Coil.imageLoader(ctx).let { l -> l.memoryCache?.clear(); withContext(Dispatchers.IO) { l.diskCache?.clear() } }; "封面缓存已清空"
+            ActRow("Xóa bộ nhớ đệm ảnh bìa", ProfileIcons.photos, scope, notify) {
+                coil.Coil.imageLoader(ctx).let { l -> l.memoryCache?.clear(); withContext(Dispatchers.IO) { l.diskCache?.clear() } }; "Đã xóa bộ nhớ đệm ảnh bìa"
             }
             RowDivider()
-            ActRow("清空播放缓存", ProfileIcons.trash, scope, notify) { withContext(Dispatchers.IO) { java.io.File(ctx.cacheDir, "hg-play").deleteRecursively() }; "播放缓存已清空" }
+            ActRow("Xóa bộ nhớ đệm phát", ProfileIcons.trash, scope, notify) { withContext(Dispatchers.IO) { java.io.File(ctx.cacheDir, "hg-play").deleteRecursively() }; "Đã xóa bộ nhớ đệm phát" }
         }
     }
 
     val footerBlock: @Composable () -> Unit = {
         Text(
-            message ?: "所有数据由本机直连上游，观看记录和收藏只保存在本机。\ni短剧 $ver",
+            message ?: "Mọi dữ liệu kết nối trực tiếp máy chủ nguồn; lịch sử và yêu thích chỉ lưu trên máy.\niDuanJu VN $ver",
             color = if (message != null) c.accent else c.secondary,
             fontSize = 12.sp,
             lineHeight = 18.sp,
@@ -275,7 +275,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
         Box(Modifier.fillMaxSize().background(c.bg).statusBarsPadding(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 1240.dp).fillMaxSize().padding(top = 12.dp)) {
                 Text(
-                    "我的",
+                    "Tôi",
                     color = c.text,
                     fontWeight = FontWeight.Black,
                     fontSize = 32.sp,
@@ -297,7 +297,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
                                 onSync = { pid ->
                                     scope.launch {
                                         ia.pluginAccounts.syncAccount(pid, force = true)
-                                        notify(ia.pluginAccounts.lastSyncNote[pid] ?: "同步完成")
+                                        notify(ia.pluginAccounts.lastSyncNote[pid] ?: "Đồng bộ hoàn tất")
                                     }
                                 },
                                 onLogout = { pid, name -> confirmLogoutPlugin = pid to name },
@@ -316,7 +316,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
                     ) {
                         item("content", "group") { contentGroupBlock() }
                         item("backup", "group") { backupGroupBlock() }
-                        item("look", "group") { GroupItem("外观") { AppearanceRows() } }
+                        item("look", "group") { GroupItem("Giao diện") { AppearanceRows() } }
                         item("manage", "group") { manageGroupBlock() }
                         item("maintenance", "group") { maintenanceGroupBlock() }
                         item("footer", "footer") { footerBlock() }
@@ -332,7 +332,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
                 verticalArrangement = Arrangement.spacedBy(22.dp),
             ) {
                 item("title", "title") {
-                    Text("我的", color = c.text, fontWeight = FontWeight.Black, fontSize = 32.sp, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() })
+                    Text("Tôi", color = c.text, fontWeight = FontWeight.Black, fontSize = 32.sp, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() })
                 }
                 if (loginPlugins.isNotEmpty()) item("account", "account") {
                     PluginAccountsBlock(
@@ -365,7 +365,7 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
             pluginId = pid,
             onDismiss = { loginPluginId = null },
             onLoggedIn = { name ->
-                notify("已登录：$name")
+                notify("Đã đăng nhập: $name")
                 if (ia.plugins.manifest(pid)?.type == app.iduanju.core.plugin.PluginType.music) {
                     scope.launch { ia.musicStore.syncCloudPlaylists() }
                 }
@@ -376,15 +376,15 @@ fun ProfileScreen(onOpenDetail: (String) -> Unit = {}) {
     confirmLogoutPlugin?.let { (pid, pname) ->
         GlassConfirm(
             onDismissRequest = { confirmLogoutPlugin = null },
-            title = "退出「$pname」账号？",
-            message = "退出后将停止该插件的云端历史与收藏同步，本地记录不受影响。",
-            confirmText = "退出",
+            title = "Đăng xuất «$pname»?",
+            message = "Sau khi thoát sẽ ngừng đồng bộ lịch sử và yêu thích đám mây của plugin này, dữ liệu máy giữ nguyên.",
+            confirmText = "Đăng xuất",
             destructive = true,
             onConfirm = {
                 confirmLogoutPlugin = null
                 scope.launch {
                     ia.pluginAccounts.logout(pid)
-                    notify("已退出「$pname」账号")
+                    notify("Đã đăng xuất «$pname»")
                 }
             },
         )
@@ -418,14 +418,14 @@ private fun PluginAccountsBlock(
             ) {
                 IconWell(Icons.Outlined.QrCodeScanner, 44.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("片源插件账号", color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Tài khoản Plugin nguồn", color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        if (logged > 0) "已登录 $logged/${plugins.size} 个，点击${if (expanded) "收起" else "展开管理"}"
-                        else "可登录 ${plugins.size} 个片源插件账号，点击${if (expanded) "收起" else "展开"}",
+                        if (logged > 0) "Đã đăng nhập $logged/${plugins.size}, chạm để ${if (expanded) "thu gọn" else "quản lý"}"
+                        else "Có thể đăng nhập ${plugins.size} tài khoản plugin, chạm để ${if (expanded) "thu gọn" else "mở"}",
                         color = c.secondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                GlassButton(if (expanded) "收起" else "管理", tone = ButtonTone.Glass, size = ButtonSize.Small) { expanded = !expanded }
+                GlassButton(if (expanded) "Thu gọn" else "Quản lý", tone = ButtonTone.Glass, size = ButtonSize.Small) { expanded = !expanded }
             }
         }
         if (showList) plugins.forEach { plugin ->
@@ -446,21 +446,21 @@ private fun PluginAccountsBlock(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(prof?.nickname ?: "${plugin.name} 登录", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(prof?.nickname ?: "Đăng nhập ${plugin.name}", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         if (prof != null) Tag(plugin.name)
                     }
                     Text(
-                        if (prof == null) (if (supportsQr) "扫码连接账号，同步观看进度与收藏" else "登录插件账号，同步云端记录")
-                        else (syncNote ?: prof.subtitle.ifEmpty { "已连接，观看进度与收藏自动同步" }),
+                        if (prof == null) (if (supportsQr) "Quét mã kết nối để đồng bộ tiến độ & yêu thích" else "Đăng nhập để đồng bộ lịch sử đám mây")
+                        else (syncNote ?: prof.subtitle.ifEmpty { "Đã kết nối, tự đồng bộ tiến độ & yêu thích" }),
                         color = c.secondary, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (prof == null) {
-                    GlassButton(if (supportsQr) "去扫码" else "去登录", size = ButtonSize.Small, onClick = { onLogin(pid) })
+                    GlassButton(if (supportsQr) "Quét mã" else "Đăng nhập", size = ButtonSize.Small, onClick = { onLogin(pid) })
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        GlassButton(if (isSyncing) "同步中" else "同步", tone = ButtonTone.Glass, size = ButtonSize.Small, enabled = !isSyncing) { onSync(pid) }
-                        GlassButton("退出", tone = ButtonTone.Glass, size = ButtonSize.Small) { onLogout(pid, plugin.name) }
+                        GlassButton(if (isSyncing) "Đang đồng bộ" else "Đồng bộ", tone = ButtonTone.Glass, size = ButtonSize.Small, enabled = !isSyncing) { onSync(pid) }
+                        GlassButton("Đăng xuất", tone = ButtonTone.Glass, size = ButtonSize.Small) { onLogout(pid, plugin.name) }
                     }
                 }
             }
@@ -474,8 +474,8 @@ private fun ContinueShelf(list: List<WatchProgress>, onOpen: (String) -> Unit, o
     val c = IdjThemeColors
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("继续观看", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).semantics { heading() })
-            Text("全部", color = c.secondary, fontSize = 15.sp, modifier = Modifier.pressClick(onClick = onAll))
+            Text("Xem tiếp", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).semantics { heading() })
+            Text("Tất cả", color = c.secondary, fontSize = 15.sp, modifier = Modifier.pressClick(onClick = onAll))
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(list, key = { it.seriesId }, contentType = { "watching" }) { p -> ContinueCover(p, onOpen, onRemove, Modifier.animateItem()) }
@@ -490,7 +490,7 @@ private fun ContinueCover(p: WatchProgress, onOpen: (String) -> Unit, onRemove: 
     val c = IdjThemeColors
     var menu by remember { mutableStateOf(false) }
     Box(modifier.width(112.dp)) {
-        Column(Modifier.pressLongClick(label = "${p.title}，${p.resumeLabel}", longLabel = "删除观看记录", onLongClick = { menu = true }) { onOpen(p.seriesId) },
+        Column(Modifier.pressLongClick(label = "${p.title}, ${p.resumeLabel}", longLabel = "Xóa lịch sử xem", onLongClick = { menu = true }) { onOpen(p.seriesId) },
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(112.dp, 150.dp).clip(PosterShape).background(c.glass)) {
                 AsyncImage(p.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -503,7 +503,7 @@ private fun ContinueCover(p: WatchProgress, onOpen: (String) -> Unit, onRemove: 
             Text(p.title, color = c.text, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         GlassMenu(menu, { menu = false }) {
-            GlassMenuItem("删除观看记录", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove(p.seriesId) }
+            GlassMenuItem("Xóa lịch sử xem", icon = Icons.Outlined.Delete, destructive = true) { menu = false; onRemove(p.seriesId) }
         }
     }
 }
@@ -527,23 +527,23 @@ private fun AppearanceRows() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("玻璃质感", color = c.text, fontSize = 16.sp)
+            Text("Hiệu ứng kính", color = c.text, fontSize = 16.sp)
             SegmentedTabs(GlassStyle.entries, GlassStylePref.style, { it.label }, { GlassStylePref.update(it) })
             if (GlassStylePref.style == GlassStyle.LIQUID) {
                 val strength = GlassStylePref.strength
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("通透度", color = c.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Text("Độ trong suốt", color = c.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
                     Text("${(strength * 100).roundToInt()}%", color = c.secondary, fontSize = 13.sp)
                 }
                 GlassSlider(strength, { GlassStylePref.updateStrength(it) }, Modifier.testTag("profile.glass.strength"),
-                    label = "通透度", valueText = { "${(it * 100).roundToInt()}%" })
+                    label = "Độ trong suốt", valueText = { "${(it * 100).roundToInt()}%" })
             }
         }
         RowDivider()
         LinkRow(
-            "切换为电视版界面",
+            "Chuyển sang giao diện TV",
             Icons.Outlined.LiveTv,
-            sub = "横屏大字高对比焦点，适配电视与机顶盒遥控器",
+            sub = "Màn hình ngang chữ lớn tương phản cao, hỗ trợ điều khiển TV",
         ) {
             app.iduanju.ui.tv.TvModePrefs.switchToTvUi(ctx)
         }
@@ -554,4 +554,4 @@ private fun AppearanceRows() {
 @Composable
 private fun ActRow(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, scope: kotlinx.coroutines.CoroutineScope,
     onDone: (String) -> Unit, work: suspend () -> String) =
-LinkRow(title, icon) { scope.launch { onDone(runCatching { work() }.getOrElse { it.message ?: "失败" }) } }
+LinkRow(title, icon) { scope.launch { onDone(runCatching { work() }.getOrElse { it.message ?: "Thất bại" }) } }

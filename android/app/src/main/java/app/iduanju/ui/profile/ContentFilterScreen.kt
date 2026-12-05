@@ -54,34 +54,34 @@ fun ContentFilterScreen(onBack: () -> Unit) {
     val pendingNonConsent = remember(nonConsent) { ContentFilter.parse(nonConsent) }
     val dirty = pendingCjk != store.cjk || pendingLatin != store.latin || pendingNonConsent != store.nonConsent
 
-    SettingsPage("内容过滤词表", onBack) {
+    SettingsPage("Bộ lọc từ khóa", onBack) {
         Group {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("词表由你维护", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = c.text)
+                Text("Danh sách từ do bạn quản lý", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = c.text)
                 Text(
-                    "插件、采集站、TVBox、黄果与漫画的结果都会按这三组词过滤：标题或标签命中任意一个词，该条结果直接丢弃。",
+                    "Kết quả từ Plugin, CMS, TVBox, Hoàng Quả và Truyện tranh sẽ bị ẩn nếu tiêu đề hoặc thẻ khớp bất kỳ từ nào dưới đây.",
                     fontSize = 12.sp, lineHeight = 18.sp, color = c.secondary,
                 )
                 Text(
-                    "词表只保存在本机，改完点「保存」立刻生效，不需要重启；离线安装到新设备时不会随备份迁移，首次启动会写入随包默认值。",
+                    "Danh sách chỉ lưu cục bộ trên máy, nhấn «Lưu» để áp dụng ngay không cần khởi động lại; không đi kèm bản sao lưu.",
                     fontSize = 12.sp, lineHeight = 18.sp, color = c.secondary,
                 )
                 Text(
-                    "清空任意一组即等于关闭该组过滤。",
+                    "Để trống một nhóm tương đương tắt lọc nhóm đó.",
                     fontSize = 12.sp, lineHeight = 18.sp, color = c.secondary,
                 )
             }
         }
 
-        Group("未成年相关 · 中文", footer = "命中标题 / 标签的简体、繁体、日文词。每行一个。") {
+        Group("Liên quan trẻ vị thành niên · CJK", footer = "Khớp chữ Hán giản/phồn thể, tiếng Nhật trong tiêu đề/thẻ. Mỗi dòng một từ.") {
             WordField(pendingCjk.size, cjk) { cjk = it }
         }
 
-        Group("未成年相关 · 拉丁字母", footer = "按整词匹配（前置 / 后置不接字母数字），空格与连字符自动兼容。每行一个。") {
+        Group("Liên quan trẻ vị thành niên · Latin", footer = "Khớp nguyên từ, tự xử lý khoảng trắng & dấu nối. Mỗi dòng một từ.") {
             WordField(pendingLatin.size, latin) { latin = it }
         }
 
-        Group("非自愿题材", footer = "只作用于黄果的剧集标题与副标题。每行一个。") {
+        Group("Chủ đề không đồng thuận", footer = "Chỉ áp dụng cho tiêu đề và phụ đề phim Hoàng Quả. Mỗi dòng một từ.") {
             WordField(pendingNonConsent.size, nonConsent) { nonConsent = it }
         }
 
@@ -89,15 +89,15 @@ fun ContentFilterScreen(onBack: () -> Unit) {
             Button(
                 onClick = {
                     store.save(pendingCjk, pendingLatin, pendingNonConsent)
-                    flash = if (store.minorsFilterOff) "已保存 · 未成年词表为空，当前不过滤" else "已保存 · 立即生效"
+                    flash = if (store.minorsFilterOff) "Đã lưu · Nhóm vị thành niên trống, hiện đang tắt lọc" else "Đã lưu · Áp dụng ngay"
                 },
                 enabled = dirty,
                 modifier = Modifier.weight(1f),
-            ) { Text(if (dirty) "保存并立即生效" else "已是最新", fontWeight = FontWeight.Bold) }
+            ) { Text(if (dirty) "Lưu & Áp dụng" else "Đã cập nhật", fontWeight = FontWeight.Bold) }
             OutlinedButton(onClick = {
                 store.resetToDefaults()
-                flash = "已恢复默认词表"
-            }, enabled = !(store.isDefault && !dirty)) { Text("恢复默认") }
+                flash = "Đã khôi phục mặc định"
+            }, enabled = !(store.isDefault && !dirty)) { Text("Khôi phục mặc định") }
         }
 
         flash?.let {
@@ -111,13 +111,13 @@ private fun WordField(count: Int, value: String, onChange: (String) -> Unit) {
     val c = IdjThemeColors
     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            if (count == 0) "0 词 · 该组当前不过滤" else "$count 词",
+            if (count == 0) "0 từ · Nhóm này đang tắt lọc" else "$count từ",
             fontSize = 12.sp, color = if (count == 0) c.accent else c.secondary,
         )
         OutlinedTextField(
             value = value,
             onValueChange = onChange,
-            placeholder = { Text("每行一个词", fontSize = 13.sp) },
+            placeholder = { Text("Mỗi dòng một từ", fontSize = 13.sp) },
             textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp, max = 260.dp),
         )

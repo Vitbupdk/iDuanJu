@@ -131,7 +131,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun FeedPage(source: HomeSource, onOpen: (String) -> Unit) {
     val subs = remember(source) { source.subs() }
-    if (subs.isEmpty()) { EmptyState("「${source.label}」Android 版尚未移植", Modifier.padding(top = 80.dp)); return }
+    if (subs.isEmpty()) { EmptyState("«${source.label}» chưa hỗ trợ trên Android", Modifier.padding(top = 80.dp)); return }
     val tab = subs.getOrNull(HomeSubSel.map[source.label] ?: 0) ?: subs.first()
     val boards = remember(tab) { (tab as? HomeTab.Hongguo)?.g?.let { g -> g.subs.map { BoardSpec.Hongguo(g, it) } } ?: emptyList() }
     val list = rememberSaveable(tab.subLabel, saver = LazyListState.Saver) { LazyListState() }
@@ -202,7 +202,7 @@ internal fun PluginEditorialPage(p: PluginStore.Installed, isPrimary: Boolean, o
     }
     if (bootErr != null && cats == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ErrorState("加载失败", note = bootErr) { scope.launch { bootstrap(true) } }
+            ErrorState("Tải thất bại", note = bootErr) { scope.launch { bootstrap(true) } }
         }
         return
     }
@@ -271,7 +271,7 @@ private fun FeedHero(board: BoardSpec?, onOpen: (String) -> Unit) {
     val failed = board?.let { BoardCache.failed[it.id] }
     when {
         picks.isNotEmpty() -> PosterHero(board!!.title, picks, onOpen)
-        items == null && failed != null -> ErrorState("加载失败", note = failed) { BoardCache.load(board, force = true) }
+        items == null && failed != null -> ErrorState("Tải thất bại", note = failed) { BoardCache.load(board, force = true) }
         items == null -> SkeletonBlock(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(if (LocalLayoutMetrics.current.tier == SizeTier.Compact) 178.dp else 204.dp), 22.dp)
     }
 }
@@ -285,15 +285,15 @@ private val HeroMeta = TextStyle(fontSize = 12.sp, lineHeight = 18.sp, platformS
 private val HeroButton = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, platformStyle = NoFontPadding)
 private val HeroScrim = Brush.linearGradient(listOf(Color.Black.copy(0.18f), Color.Black.copy(0.62f)))
 private val HeroSideScrim = Brush.linearGradient(listOf(Color.Black.copy(0.42f), Color.Black.copy(0.70f)))
-private const val HERO_CTA = "查看详情"
+private const val HERO_CTA = "Xem chi tiết"
 private val CtaPad = 14.dp
 private val CtaIcon = 14.dp
 private val CtaGap = 6.dp
 
 private fun heroKicker(board: String, i: Int) = if (board.isEmpty()) "TOP ${i + 1}" else "$board · TOP ${i + 1}"
 private fun heroMeta(s: HGSeries) = listOf(
-    listOfNotNull(s.tags.take(2).joinToString(" · ").ifEmpty { null }, if (s.episodeCount > 0) "${s.episodeCount} 集" else null).joinToString(" · "),
-    if (s.playCount > 0) DS.count(s.playCount) + "热度" else ""
+    listOfNotNull(s.tags.take(2).joinToString(" · ").ifEmpty { null }, if (s.episodeCount > 0) "${s.episodeCount} tập" else null).joinToString(" · "),
+    if (s.playCount > 0) DS.count(s.playCount) + " nhiệt" else ""
 ).filter { it.isNotEmpty() }
 
 /** Sizes shared by every hero page, measured once per (picks, width, font scale). */
@@ -452,7 +452,7 @@ private fun HeroCta(i: Int, m: HeroMetrics, style: TextStyle, resumeFraction: Fl
 private fun HeroDots(i: Int, count: Int, pager: PagerState) {
     if (count <= 1) return
     val current = pager.currentPage
-    Row(Modifier.testTag("home.hero.dots.$i").semantics { contentDescription = "第 ${current + 1} 部，共 $count 部" }, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.testTag("home.hero.dots.$i").semantics { contentDescription = "Phim ${current + 1} / $count" }, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(count) { n ->
             val w by animateDpAsState(if (n == current) 16.dp else 5.dp, DS.select(), label = "dot")
             Box(Modifier.size(w, 5.dp).clip(CircleShape).background(if (n == current) Color(0xFFC8F542) else Color.White.copy(0.38f)))
@@ -477,7 +477,7 @@ private fun HeroSideStack(board: String, picks: List<HGSeries>, pager: PagerStat
         Box(Modifier.fillMaxSize().background(HeroSideScrim))
         Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("热播速览", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Đang hot", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(6.dp))
                 if (board.isNotEmpty()) Text(board, color = Color.White.copy(0.55f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -499,7 +499,7 @@ private fun HeroSideStack(board: String, picks: List<HGSeries>, pager: PagerStat
                             val meta = homeShelfMeta(s)
                             if (meta.isNotEmpty()) Text(meta, color = Color.White.copy(0.62f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Box(Modifier.size(44.dp).pressClick(label = "打开 ${s.title}") { onOpen(s.seriesId) }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).pressClick(label = "Mở ${s.title}") { onOpen(s.seriesId) }, contentAlignment = Alignment.Center) {
                             Box(Modifier.size(30.dp).clip(CircleShape).background(Color.White.copy(0.14f)), contentAlignment = Alignment.Center) {
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = Color.White)
                             }
@@ -543,7 +543,7 @@ private fun BoardShelf(b: BoardSpec, first: Boolean, onOpen: (String) -> Unit) {
     val cell = metrics.shelfCardWidth
     val gap = if (metrics.tier == SizeTier.Compact) 10.dp else 14.dp
     Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader2(b.title, if (failed) "加载失败，下拉重试" else null, inset = metrics.pagePadding) { MoreLink { go(b.route) } }
+        SectionHeader2(b.title, if (failed) "Tải thất bại, kéo xuống để thử lại" else null, inset = metrics.pagePadding) { MoreLink { go(b.route) } }
         if (!failed) {
             if (useTabletMatrix) {
                 val cols = metrics.posterCols
@@ -578,8 +578,8 @@ private fun BoardShelf(b: BoardSpec, first: Boolean, onOpen: (String) -> Unit) {
 
 /** "悬疑 · 96 集". */
 private fun homeShelfMeta(s: HGSeries): String {
-    val parts = listOfNotNull(s.tags.firstOrNull(), if (s.episodeCount > 0) "${s.episodeCount} 集" else null)
-    return if (parts.isEmpty()) (if (s.playCount > 0) DS.count(s.playCount) + "热度" else HomeFmt.meta(s)) else parts.joinToString(" · ")
+    val parts = listOfNotNull(s.tags.firstOrNull(), if (s.episodeCount > 0) "${s.episodeCount} tập" else null)
+    return if (parts.isEmpty()) (if (s.playCount > 0) DS.count(s.playCount) + " nhiệt" else HomeFmt.meta(s)) else parts.joinToString(" · ")
 }
 
 private object HomeSharedCardGate {
@@ -635,7 +635,7 @@ internal fun ContinueRow(list: List<WatchProgress>, onOpen: (String) -> Unit, on
     val metrics = LocalLayoutMetrics.current
     val play: (WatchProgress) -> Unit = onPlay ?: { p -> go(Routes.resume(p)) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader2("继续观看", inset = metrics.pagePadding) { MoreLink { go("library/history") } }
+        SectionHeader2("Xem tiếp", inset = metrics.pagePadding) { MoreLink { go("library/history") } }
         if (metrics.continueGridCols > 0) {
             val cols = metrics.continueGridCols
             val visible = list.take(cols)
@@ -668,7 +668,7 @@ private fun TabletContinueCard(p: WatchProgress, onOpen: (String) -> Unit, onPla
             Modifier.fillMaxWidth().aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF232836), Color(0xFF141720))))
-                .pressLongClick(0.98f, label = p.title, longLabel = "删除观看记录", onLongClick = { menu = true }) { onOpen(p.seriesId) },
+                .pressLongClick(0.98f, label = p.title, longLabel = "Xóa lịch sử xem", onLongClick = { menu = true }) { onOpen(p.seriesId) },
         ) {
             if (p.cover.isNotBlank()) {
                 AsyncImage(p.cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
@@ -687,7 +687,7 @@ private fun TabletContinueCard(p: WatchProgress, onOpen: (String) -> Unit, onPla
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 11.dp).size(36.dp)
                     .glassSurface(CircleShape, dark = true, shadowRadius = 6.dp, fallbackAlpha = 0.65f, activeOverlay = Color.White.copy(0.10f))
-                    .pressClick(label = "继续播放 ${p.title}") { onPlay(p) },
+                    .pressClick(label = "Tiếp tục phát ${p.title}") { onPlay(p) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp).offset(x = 1.dp), tint = Color.White)
@@ -696,7 +696,7 @@ private fun TabletContinueCard(p: WatchProgress, onOpen: (String) -> Unit, onPla
                 Box(Modifier.fillMaxHeight().fillMaxWidth(p.fraction.coerceIn(0.04f, 1f)).background(c.accent))
             }
             GlassMenu(menu, { menu = false }) {
-                GlassMenuItem("删除观看记录", icon = Icons.Outlined.Delete, destructive = true) { menu = false; IdjApp.instance.library.removeProgress(p.seriesId) }
+                GlassMenuItem("Xóa lịch sử xem", icon = Icons.Outlined.Delete, destructive = true) { menu = false; IdjApp.instance.library.removeProgress(p.seriesId) }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -711,7 +711,7 @@ private fun ContinueCard(p: WatchProgress, onOpen: (String) -> Unit, onPlay: (Wa
     val c = IdjThemeColors
     var menu by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().pressLongClick(0.98f, label = p.title, longLabel = "删除观看记录", onLongClick = { menu = true }) { onOpen(p.seriesId) }
+        Row(Modifier.fillMaxWidth().pressLongClick(0.98f, label = p.title, longLabel = "Xóa lịch sử xem", onLongClick = { menu = true }) { onOpen(p.seriesId) }
             .dsCard(18.dp).padding(start = 10.dp, end = 9.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(52.dp, 69.dp).clip(RoundedCornerShape(8.dp)).background(c.glass)) {
@@ -722,14 +722,14 @@ private fun ContinueCard(p: WatchProgress, onOpen: (String) -> Unit, onPlay: (Wa
                 Text(remember(p.resumeLabel) { DS.spaced(p.resumeLabel) }, color = c.secondary, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
                 DSProgressBar(p.fraction, Modifier.padding(top = 9.dp))
             }
-            Box(Modifier.size(44.dp).pressClick(label = "继续播放 ${p.title}") { onPlay(p) }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).pressClick(label = "Tiếp tục phát ${p.title}") { onPlay(p) }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(38.dp).clip(CircleShape).background(c.text), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.PlayArrow, null, Modifier.size(18.dp).offset(x = 1.dp), tint = c.bg)
                 }
             }
         }
         GlassMenu(menu, { menu = false }) {
-            GlassMenuItem("删除观看记录", icon = Icons.Outlined.Delete, destructive = true) { menu = false; IdjApp.instance.library.removeProgress(p.seriesId) }
+            GlassMenuItem("Xóa lịch sử xem", icon = Icons.Outlined.Delete, destructive = true) { menu = false; IdjApp.instance.library.removeProgress(p.seriesId) }
         }
     }
 }

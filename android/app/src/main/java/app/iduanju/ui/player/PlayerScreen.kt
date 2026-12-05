@@ -135,7 +135,7 @@ private fun PlayerContent(seriesId: String, startEp: Int, onBack: () -> Unit, qu
                 // 泛型 getSystemService(Class) 是 API 23 才有的，Android 5 上要用字符串版本
                 val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("title", text))
-                session.hint = if (session.channelList) "已复制频道名" else "已复制剧名"
+                session.hint = if (session.channelList) "Đã sao chép tên kênh" else "Đã sao chép tên phim"
             }
         }, Modifier.weight(1f).fillMaxHeight())
         if (padCapable && ui.padDrawerOpen) PadDrawer(session, ui, onSwitchSeries)
@@ -200,11 +200,11 @@ private fun PlayerStage(
         // Lock on the left edge (landscape / tablet); while locked it is the only control (kept even if the device
         // rotated to phone portrait while locked, so it can always be undone).
         if ((dims.wide || ui.locked) && ui.panel == null && present) Box(Modifier.align(Alignment.CenterStart).padding(start = dims.pad).graphicsLayer { this.alpha = fade.value }) {
-            CircleBtn(if (ui.locked) Icons.Filled.Lock else Icons.Filled.LockOpen, if (ui.locked) "解锁" else "锁屏", ui.showChrome, dims.button, dims.buttonIcon,
+            CircleBtn(if (ui.locked) Icons.Filled.Lock else Icons.Filled.LockOpen, if (ui.locked) "Mở khóa" else "Khóa màn hình", ui.showChrome, dims.button, dims.buttonIcon,
                 tint = if (ui.locked) IdjDarkColors.accent else Color.White) {
                 ui.locked = !ui.locked
                 ui.showChrome = true
-                session.hint = if (ui.locked) "已锁定屏幕" else "已解锁"
+                session.hint = if (ui.locked) "Đã khóa màn hình" else "Đã mở khóa"
             }
         }
         val ready = session.status.isEmpty() && session.error == null && session.firstFrame
@@ -267,20 +267,20 @@ private fun PadDrawer(session: PlayerSession, ui: PlayerUi, onSwitchSeries: (Str
                     val cur = (session.episode?.ep ?: 1)
                     val total = d.episodes.size
                     if (total > 1) {
-                        Text("第 $cur / $total 集", color = Color.White.copy(0.56f), fontSize = 12.sp, maxLines = 1)
+                        Text("Tập $cur / $total", color = Color.White.copy(0.56f), fontSize = 12.sp, maxLines = 1)
                     }
                 }
                 Spacer(Modifier.width(8.dp))
-                MiniButton("收起") { ui.padDrawerOpen = false }
+                MiniButton("Thu gọn") { ui.padDrawerOpen = false }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(0.08f)))
             Column(Modifier.weight(1f)) { EpisodesPanel(session, onPick = { session.select(it) }, onSeason = onSwitchSeries) }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(0.08f)))
             Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("当前解码与音轨", color = Color.White.copy(0.54f), fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                Text("Giải mã & âm thanh hiện tại", color = Color.White.copy(0.54f), fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
                 val t = session.tags
                 Text(
-                    listOfNotNull(t.res, t.range, t.codec, t.audio).joinToString(" · ").ifEmpty { "Media3 + FFmpeg 软解就绪" },
+                    listOfNotNull(t.res, t.range, t.codec, t.audio).joinToString(" · ").ifEmpty { "Media3 + FFmpeg sẵn sàng" },
                     color = pc.accent,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Medium,
